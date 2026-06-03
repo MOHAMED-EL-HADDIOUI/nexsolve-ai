@@ -1,16 +1,49 @@
 # NexSolve AI
 
-An AI-powered platform that helps users break down, analyze, and solve complex problems using Claude AI.
+<div align="center">
 
-## Features
+![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
+![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-- 🧠 **AI Problem Decomposition** - Claude AI automatically breaks down complex problems into structured sub-problems
-- 💡 **Smart Solutions** - Generate AI-powered solutions for each problem node
-- 👥 **Team Collaboration** - Invite teammates with role-based access (Owner, Editor, Viewer)
-- 📊 **Analytics Dashboard** - Track problem-solving progress and metrics
-- 💳 **Subscription Tiers** - Free, Pro, and Enterprise plans with Stripe integration
-- 🌓 **Dark/Light Mode** - Full theme support
-- 📱 **Responsive Design** - Works on mobile and desktop
+**An AI-powered platform that helps users break down, analyze, and solve complex problems using Claude AI.**
+
+[Features](#features) • [Tech Stack](#tech-stack) • [Quick Start](#setup-instructions) • [Documentation](#documentation) • [Contributing](#contributing)
+
+</div>
+
+---
+
+## ✨ Features
+
+### 🧠 Core Features
+- **AI Problem Decomposition** - Claude AI automatically breaks down complex problems into structured sub-problems
+- **Smart Solutions** - Generate AI-powered solutions for each problem node
+- **Interactive Problem Trees** - Visual tree structure for navigating complex problems
+
+### 👥 Collaboration
+- **Team Collaboration** - Invite teammates with role-based access (Owner, Editor, Viewer)
+- **Real-time Presence** - See who's working on problems in real-time
+- **Comments & Mentions** - Discuss solutions with @mentions
+
+### 📊 Analytics & Tracking
+- **Analytics Dashboard** - Track problem-solving progress and metrics
+- **Activity Timeline** - View history of changes and solutions
+- **Progress Tracking** - Monitor completion status across problem nodes
+
+### 💼 Business Features
+- **Subscription Tiers** - Free, Pro, and Enterprise plans with Stripe integration
+- **API Access** - RESTful API for integrations (Enterprise)
+- **Webhooks** - Event notifications for external systems
+- **File Attachments** - Upload and attach files to problems
+
+### 🎨 User Experience
+- **Dark/Light Mode** - Full theme support with system detection
+- **Responsive Design** - Optimized for mobile, tablet, and desktop
+- **PWA Support** - Install as a progressive web app
+- **Command Palette** - Quick navigation with keyboard shortcuts
 
 ## Tech Stack
 
@@ -184,6 +217,29 @@ This is a demo project. Feel free to fork and customize for your needs.
 ## License
 
 MIT
+
+## 📚 Documentation
+
+- **[Development Guide](./DEVELOPMENT.md)** - Architecture, conventions, and development workflow
+- **[Security Policy](./SECURITY.md)** - Security best practices and vulnerability reporting
+- **[Contributing Guide](./CONTRIBUTING.md)** - How to contribute to the project
+- **[Code of Conduct](./CODE_OF_CONDUCT.md)** - Community guidelines
+- **[Changelog](./CHANGELOG.md)** - Version history and changes
+- **[Feature Docs](./docs/)** - Detailed feature documentation
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md) for details.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
 
 ## Support
 
