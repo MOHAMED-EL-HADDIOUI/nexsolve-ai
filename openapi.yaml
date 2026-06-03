@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: NexSolve AI API
+  version: "1.0"
+  description: |
+    Public REST API for NexSolve AI. All endpoints require an Enterprise API key passed as
+    `Authorization: Bearer <key>`. Keys are created in **Dashboard → Settings → API Keys**.
+  contact:
+    email: api@nexsolve.ai
+  license:
+    name: MIT
+
+servers:
+  - url: https://nexsolve.ai/api/v1
+    description: Production
+  - url: http://localhost:3000/api/v1
+    description: Local development
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Enterprise API key prefixed with `nxs_`
+
+  schemas:
+    Problem:
+      type: object
+      required: [id, title, description, status, treeData, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [DRAFT, IN_PROGRESS, SOLVED, ARCHIVED]
+        treeData:
+          type: object
+          description: JSON tree of ProblemNode objects
+        isPublic:
+          type: boolean
+        shareToken:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProblemNode:
+      type: object
+      required: [id, title, description]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, COMPLETED, BLOCKED]
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProblemNode"
+
+    Solution:
+      type: object
+      required: [id, problemId, nodeId, content, version, createdAt]
+      properties:
+        id:
+          type: string
+        problemId:
+          type: string
+        nodeId:
+          type: string
+        content:
+          type: string
+        version:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    PaginatedProblems:
+      type: object
+      required: [problems, hasMore]
+      properties:
+        problems:
+          type: array
+          items:
+            $ref: "#/components/schemas/Problem"
+        nextCursor:
+          type: string
+          nullable: true
+        hasMore:
+          type: boolean
+
+    Job:
+      type: object
+      required: [id, type, status, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          description: e.g. "solution_generation", "problem_decompose"
+        status:
+          type: string
+          enum: [QUEUED, PROCESSING, COMPLETED, FAILED]
+        result:
+          nullable: true
+          description: Present when status is COMPLETED
+        error:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    Usage:
+      type: object
+      required: [month, totalCost, tokenCount, rateLimit]
+      properties:
+        month:
+          type: string
+          description: YYYY-MM
+        totalCost:
+          type: number
+          format: float
+          description: USD AI spend this calendar month
+        tokenCount:
+          type: integer
+        rateLimit:
+          type: object
+          properties:
+            limit:
+              type: integer
+              description: Requests allowed per window
+            remaining:
+              type: integer
+            resetAt:
+              type: string
+              format: date-time
+
+paths:
+  /problems:
+    get:
+      summary: List problems
+      operationId: listProblems
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+          description: Cursor for pagination (ISO date of last item's updatedAt)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [DRAFT, IN_PROGRESS, SOLVED, ARCHIVED]
+      responses:
+        "200":
+          description: Paginated list of problems
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedProblems"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    post:
+      summary: Create a problem
+      operationId: createProblem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+      responses:
+        "200":
+          description: Created problem
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Tier limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /problems/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get a problem
+      operationId: getProblem
+      responses:
+        "200":
+          description: Problem detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    patch:
+      summary: Update a problem
+      operationId: updateProblem
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                status:
+                  type: string
+                  enum: [DRAFT, IN_PROGRESS, SOLVED, ARCHIVED]
+      responses:
+        "200":
+          description: Updated problem
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+    delete:
+      summary: Delete a problem
+      operationId: deleteProblem
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+  /problems/{id}/solutions:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: List solutions for a problem
+      operationId: listSolutions
+      responses:
+        "200":
+          description: Solutions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Solution"
+
+    post:
+      summary: Generate a solution for a node
+      operationId: generateSolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nodeId]
+              properties:
+                nodeId:
+                  type: string
+      responses:
+        "200":
+          description: Generated solution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solution"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /problems/{id}/solve:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Trigger asynchronous solution generation
+      operationId: solveProblem
+      description: |
+        Queues a background job to decompose the problem and generate
+        solutions for each leaf node. Returns immediately with a job id;
+        poll `/jobs/{id}` for status.
+      responses:
+        "202":
+          description: Job queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId]
+                properties:
+                  jobId:
+                    type: string
+        "401":
+          description: Missing or invalid API key
+        "402":
+          description: Out of AI credits (FREE) — caller must top up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Problem not found
+        "429":
+          description: Rate limit exceeded
+
+  /jobs/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get job status
+      operationId: getJob
+      responses:
+        "200":
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Job not found or not owned by caller
+
+  /usage:
+    get:
+      summary: Current month token usage and rate limit status
+      operationId: getUsage
+      responses:
+        "200":
+          description: Usage summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Usage"

@@ -1,0 +1,30 @@
+{
+  "name": "NexSolve AI",
+  "short_name": "NexSolve",
+  "description": "AI-powered problem decomposition and solution platform",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#6366f1",
+  "background_color": "#ffffff",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Problem",
+      "url": "/dashboard/new",
+      "description": "Create a new problem"
+    },
+    {
+      "name": "Dashboard",
+      "url": "/dashboard",
+      "description": "Open dashboard"
+    }
+  ]
+}
