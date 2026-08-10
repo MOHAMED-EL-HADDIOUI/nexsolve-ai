@@ -74,10 +74,11 @@ export function ShareExportButtons({
         title: "Share link created",
         description: "Your problem is now publicly accessible",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to generate share link";
       toast({
         title: "Error",
-        description: error.message || "Failed to generate share link",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -104,10 +105,11 @@ export function ShareExportButtons({
         title: "Share link revoked",
         description: "Your problem is no longer publicly accessible",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to revoke share link";
       toast({
         title: "Error",
-        description: error.message || "Failed to revoke share link",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -127,7 +129,7 @@ export function ShareExportButtons({
       });
 
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to copy link",
@@ -163,10 +165,11 @@ export function ShareExportButtons({
         title: "Export successful",
         description: `Problem exported as ${format.toUpperCase()}`,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to export problem";
       toast({
         title: "Export failed",
-        description: error.message || "Failed to export problem",
+        description: message,
         variant: "destructive",
       });
     } finally {

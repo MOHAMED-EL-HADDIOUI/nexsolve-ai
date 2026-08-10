@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
-import { getPusherClient } from "@/lib/pusher-client";
-import type { NodeStatus, ProblemNode } from "@/types";
+import { useEffect, useRef } from "react";
+import { getPusherClient, type PusherChannel } from "@/lib/pusher-client";
+import type { NodeStatus } from "@/types";
 
 interface NodeStatusChangedEvent {
   nodeId: string;
@@ -34,7 +34,7 @@ export function useRealtimeNodes(
   problemId: string,
   options: UseRealtimeNodesOptions = {}
 ) {
-  const channelRef = useRef<any>(null);
+  const channelRef = useRef<PusherChannel | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
@@ -48,16 +48,16 @@ export function useRealtimeNodes(
       const channel = pusher.subscribe(`presence-problem-${problemId}`);
       channelRef.current = channel;
 
-      channel.bind("node:status_changed", (data: NodeStatusChangedEvent) => {
-        if (mounted) optionsRef.current.onNodeStatusChanged?.(data);
+      channel.bind("node:status_changed", (data) => {
+        if (mounted) optionsRef.current.onNodeStatusChanged?.(data as NodeStatusChangedEvent);
       });
 
-      channel.bind("comment:new", (data: CommentNewEvent) => {
-        if (mounted) optionsRef.current.onCommentNew?.(data);
+      channel.bind("comment:new", (data) => {
+        if (mounted) optionsRef.current.onCommentNew?.(data as CommentNewEvent);
       });
 
-      channel.bind("solution:ready", (data: { nodeId: string }) => {
-        if (mounted) optionsRef.current.onSolutionReady?.(data);
+      channel.bind("solution:ready", (data) => {
+        if (mounted) optionsRef.current.onSolutionReady?.(data as { nodeId: string });
       });
     });
 

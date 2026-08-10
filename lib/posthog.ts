@@ -2,20 +2,23 @@
 // Install: npm install posthog-node
 // Set POSTHOG_API_KEY and POSTHOG_HOST in .env
 
-let _client: any = null;
+interface PostHogClient {
+  capture: (event: { distinctId: string; event: string; properties?: Record<string, unknown> }) => void;
+}
+
+let _client: PostHogClient | null = null;
 
 async function getClient() {
   if (!process.env.POSTHOG_API_KEY) return null;
   if (_client) return _client;
 
   try {
-    // @ts-expect-error optional dependency (install `posthog-node` to enable)
     const { PostHog } = await import("posthog-node");
     _client = new PostHog(process.env.POSTHOG_API_KEY, {
       host: process.env.POSTHOG_HOST ?? "https://app.posthog.com",
       flushAt: 20,
       flushInterval: 10_000,
-    });
+    }) as unknown as PostHogClient;
     return _client;
   } catch {
     return null;

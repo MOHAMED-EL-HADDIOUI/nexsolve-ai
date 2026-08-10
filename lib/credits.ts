@@ -41,16 +41,21 @@ export async function deductCredits(params: {
     return { ok: true, remaining: await getBalance(params.userId) };
   }
 
-  // Idempotency short-circuit
-  if (params.externalId) {
-    const existing = await prisma.creditTransaction.findUnique({
-      where: { externalId: params.externalId },
-    });
-    if (existing) return { ok: true, remaining: await getBalance(params.userId) };
-  }
-
+  // Idempotency short-circuit — check INSIDE the transaction to prevent races
   return prisma.$transaction(
     async (tx) => {
+      if (params.externalId) {
+        const existing = await tx.creditTransaction.findUnique({
+          where: { externalId: params.externalId },
+        });
+        if (existing) {
+          const balance = await tx.creditBalance.findUnique({
+            where: { userId: params.userId },
+          });
+          return { ok: true as const, remaining: balance?.credits ?? 0 };
+        }
+      }
+
       // Ensure a row exists (first-time users).
       await tx.creditBalance.upsert({
         where: { userId: params.userId },
@@ -91,6 +96,55 @@ export async function deductCredits(params: {
     },
     { isolationLevel: "Serializable" as Prisma.TransactionIsolationLevel }
   );
+}
+
+// Atomic credit refund — inverse of deductCredits. Used when an AI stream
+// fails after credits were already charged.
+export async function refundCredits(params: {
+  userId: string;
+  operation: CreditOperation;
+  externalId?: string;
+}): Promise<number> {
+  const cost = CREDIT_COSTS[params.operation];
+  if (cost <= 0) return getBalance(params.userId);
+
+  const refundExternalId = params.externalId ? `refund:${params.externalId}` : undefined;
+
+  return prisma.$transaction(async (tx) => {
+    // Idempotency: don't double-refund
+    if (refundExternalId) {
+      const existing = await tx.creditTransaction.findUnique({
+        where: { externalId: refundExternalId },
+      });
+      if (existing) {
+        const balance = await tx.creditBalance.findUnique({
+          where: { userId: params.userId },
+        });
+        return balance?.credits ?? 0;
+      }
+    }
+
+    await tx.creditBalance.upsert({
+      where: { userId: params.userId },
+      update: { credits: { increment: cost } },
+      create: { userId: params.userId, credits: cost },
+    });
+
+    await tx.creditTransaction.create({
+      data: {
+        userId: params.userId,
+        amount: cost,
+        type: "REFUND",
+        description: `Refund: AI ${params.operation} (stream failed)`,
+        externalId: refundExternalId,
+      },
+    });
+
+    const after = await tx.creditBalance.findUnique({
+      where: { userId: params.userId },
+    });
+    return after?.credits ?? 0;
+  });
 }
 
 export async function grantCredits(params: {

@@ -2,13 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, RefreshCw, LayoutGrid } from "lucide-react";
 
 export default function Error({
@@ -37,16 +31,14 @@ export default function Error({
             </div>
           </div>
           <CardTitle className="text-xl">Something went wrong</CardTitle>
-          <CardDescription>
-            An error occurred while loading the dashboard
-          </CardDescription>
+          <CardDescription>An error occurred while loading the dashboard</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 pt-2">
-          <div className="p-3 rounded-lg bg-muted/50 border border-border/30">
-            <p className="text-sm text-muted-foreground font-mono break-all">
-              {error.message || "An unexpected error occurred"}
-            </p>
-          </div>
+          {error.digest && (
+            <div className="p-3 rounded-lg bg-muted/50 border border-border/30">
+              <p className="text-xs text-muted-foreground font-mono">Error ID: {error.digest}</p>
+            </div>
+          )}
           <div className="flex gap-3">
             <Button
               onClick={reset}

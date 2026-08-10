@@ -37,7 +37,7 @@ export async function POST(
     const shareToken = randomBytes(16).toString("hex");
 
     // Update problem with share token
-    const updatedProblem = await prisma.problem.update({
+    await prisma.problem.update({
       where: { id },
       data: {
         shareToken,

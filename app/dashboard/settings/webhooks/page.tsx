@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { WebhooksPanel } from "@/components/integrations/webhooks-panel";
+import { Webhook } from "lucide-react";
 
 export default async function WebhooksPage() {
   const session = await getServerSession(authOptions);
@@ -14,18 +15,18 @@ export default async function WebhooksPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  const serialized = webhooks.map((w) => ({
-    ...w,
-    createdAt: w.createdAt.toISOString(),
-  }));
+  const serialized = webhooks.map((w) => ({ ...w, createdAt: w.createdAt.toISOString() }));
 
   return (
-    <div className="p-8 max-w-3xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold mb-2">Webhooks</h1>
-        <p className="text-muted-foreground">
-          Receive real-time HTTP notifications for NexSolve AI events.
-        </p>
+    <div className="p-5 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6 animate-fade-in">
+      <div className="flex items-center gap-2.5">
+        <div className="p-2 rounded-lg bg-primary/10">
+          <Webhook className="h-5 w-5 text-primary" />
+        </div>
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Webhooks</h1>
+          <p className="text-sm text-muted-foreground/70">Receive real-time HTTP notifications for NexSolve AI events.</p>
+        </div>
       </div>
       <WebhooksPanel initialWebhooks={serialized} />
     </div>

@@ -1,0 +1,28 @@
+#!/bin/bash
+# Pre-commit hook to run code quality checks
+
+set -e
+
+echo "🔍 Running pre-commit checks..."
+
+# Check for environment variables
+echo "✓ Checking environment variables..."
+node scripts/check-env.js
+
+# Type check
+echo "✓ Running type check..."
+npm run type-check
+
+# Lint
+echo "✓ Running linter..."
+npm run lint
+
+# Format check
+echo "✓ Checking code formatting..."
+npm run format:check
+
+# Run tests
+echo "✓ Running tests..."
+npm run test
+
+echo "✅ All pre-commit checks passed!"

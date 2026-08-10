@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, DragEvent } from "react";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,7 +18,6 @@ export function AttachmentUploader({
   nodeId,
   onUploadComplete,
 }: AttachmentUploaderProps) {
-  const { data: session } = useSession();
   const { toast } = useToast();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -114,7 +112,7 @@ export function AttachmentUploader({
         throw new Error(error.error || "Upload failed");
       }
 
-      const data = await response.json();
+      await response.json();
 
       toast({
         title: "Success",
@@ -127,26 +125,27 @@ export function AttachmentUploader({
       if (onUploadComplete) {
         onUploadComplete();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Upload error:", error);
+      const message = error instanceof Error ? error.message : "Upload failed";
 
       // Handle specific error cases
-      if (error.message.includes("limit")) {
+      if (message.includes("limit")) {
         toast({
           title: "Upload limit reached",
-          description: error.message,
+          description: message,
           variant: "destructive",
         });
-      } else if (error.message.includes("size exceeds")) {
+      } else if (message.includes("size exceeds")) {
         toast({
           title: "File too large",
-          description: error.message,
+          description: message,
           variant: "destructive",
         });
       } else {
         toast({
           title: "Upload failed",
-          description: error.message || "Failed to upload file",
+          description: message,
           variant: "destructive",
         });
       }

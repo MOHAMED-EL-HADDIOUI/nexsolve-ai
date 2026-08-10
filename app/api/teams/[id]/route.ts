@@ -35,8 +35,8 @@ export async function GET(
 
     if (!team) return NextResponse.json({ error: "Team not found" }, { status: 404 });
     return NextResponse.json(team);
-  } catch (error: any) {
-    if (error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error fetching team:", error);
     return NextResponse.json({ error: "Failed to fetch team" }, { status: 500 });
   }
@@ -60,8 +60,8 @@ export async function PATCH(
 
     const team = await prisma.team.update({ where: { id }, data: { name: parsed.data.name } });
     return NextResponse.json(team);
-  } catch (error: any) {
-    if (error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error updating team:", error);
     return NextResponse.json({ error: "Failed to update team" }, { status: 500 });
   }

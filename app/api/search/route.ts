@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import type { Prisma, ProblemStatus } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ problems: [], total: 0, page, pageSize });
     }
 
-    const where: any = {
+    const where: Prisma.ProblemWhereInput = {
       userId: session.user.id,
     };
 
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (status) {
-      where.status = status;
+      where.status = status as ProblemStatus;
     }
 
     if (tagId) {

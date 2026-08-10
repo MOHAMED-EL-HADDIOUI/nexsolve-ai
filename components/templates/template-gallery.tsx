@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,11 +40,7 @@ export function TemplateGallery() {
   const [category, setCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    fetchTemplates();
-  }, [category, search]);
-
-  const fetchTemplates = async () => {
+  const fetchTemplates = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (category !== "all") {
@@ -59,7 +55,7 @@ export function TemplateGallery() {
 
       const data = await response.json();
       setTemplates(data.templates || []);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to load templates",
@@ -68,7 +64,11 @@ export function TemplateGallery() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [category, search, toast]);
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [fetchTemplates]);
 
   const handleUseTemplate = async (templateId: string) => {
     setIsUsing(templateId);
@@ -91,10 +91,10 @@ export function TemplateGallery() {
 
       // Navigate to the new problem
       router.push(`/dashboard/problems/${problem.id}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message || "Failed to create problem from template",
+        description: error instanceof Error ? error.message : "Failed to create problem from template",
         variant: "destructive",
       });
     } finally {

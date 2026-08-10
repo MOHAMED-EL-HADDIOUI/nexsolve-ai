@@ -12,14 +12,20 @@ const TYPE_LABELS: Record<string, string> = {
   comment_added: "added a comment",
 };
 
-function getStatusLabel(status: string) {
+interface StatusChangeMeta {
+  nodeTitle?: string;
+  previousStatus?: string;
+  newStatus?: string;
+}
+
+function getStatusLabel(status: string | undefined): string {
   const map: Record<string, string> = {
     TODO: "To Do",
     IN_PROGRESS: "In Progress",
     COMPLETED: "Completed",
     BLOCKED: "Blocked",
   };
-  return map[status] ?? status;
+  return status ? (map[status] ?? status) : "Unknown";
 }
 
 interface ActivityTimelineProps {
@@ -58,7 +64,7 @@ export function ActivityTimeline({ problemId }: ActivityTimelineProps) {
   return (
     <div className="space-y-4">
       {logs.map((log) => {
-        const meta = log.metadata as any;
+        const meta = log.metadata as StatusChangeMeta;
         return (
           <div key={log.id} className="flex items-start gap-3 text-sm">
             <Avatar className="h-6 w-6 shrink-0 mt-0.5">

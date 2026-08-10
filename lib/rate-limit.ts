@@ -1,60 +1,91 @@
-// In-process sliding window rate limiter (no Redis required for dev)
-// Replace with @upstash/ratelimit for production multi-instance deployments
+/**
+ * Rate limiter with pluggable backend.
+ *
+ * In production (NODE_ENV === "production"), prefers Upstash Redis when
+ * UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set. Falls back to
+ * the in-memory store with a warning — the in-memory store does NOT work
+ * correctly across multiple server instances (Vercel, Docker swarm, etc.).
+ *
+ * In development, always uses the in-memory store (fast, no dependencies).
+ */
 
-interface Window {
-  count: number;
-  resetAt: number;
+import type { RateLimitConfig, RateLimitResult } from "./rate-limit-types";
+import { TIER_LIMITS } from "./rate-limit-types";
+import { createMemoryBackend } from "./rate-limit-memory";
+
+export { TIER_LIMITS };
+export type { RateLimitConfig, RateLimitResult };
+
+interface RateLimitBackend {
+  check(key: string, config: RateLimitConfig): RateLimitResult | Promise<RateLimitResult>;
 }
 
-const store = new Map<string, Window>();
+let _backend: RateLimitBackend | null = null;
+let _backendInit = false;
 
-export interface RateLimitConfig {
-  requests: number;
-  windowMs: number;
-}
+async function getBackend(): Promise<RateLimitBackend> {
+  if (_backendInit) return _backend ?? createMemoryBackend();
+  _backendInit = true;
 
-const TIER_LIMITS: Record<string, RateLimitConfig> = {
-  FREE:       { requests: 5,         windowMs: 86_400_000 }, // 5/day
-  PRO:        { requests: 50,        windowMs: 86_400_000 }, // 50/day
-  ENTERPRISE: { requests: Infinity,  windowMs: 86_400_000 },
-};
-
-export interface RateLimitResult {
-  allowed: boolean;
-  limit: number;
-  remaining: number;
-  resetAt: Date;
-}
-
-export function checkRateLimit(key: string, tier: string): RateLimitResult {
-  const config = TIER_LIMITS[tier] ?? TIER_LIMITS.FREE;
-  const now = Date.now();
-
-  let window = store.get(key);
-  if (!window || now > window.resetAt) {
-    window = { count: 0, resetAt: now + config.windowMs };
-    store.set(key, window);
+  if (process.env.NODE_ENV === "production") {
+    const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    if (upstashUrl && upstashToken) {
+      try {
+        const backend = await createUpstashBackend(upstashUrl, upstashToken);
+        _backend = backend;
+        return backend;
+      } catch (e) {
+        console.warn(
+          "[rate-limit] Failed to initialize Upstash. Falling back to in-memory store (NOT production-safe).",
+          e
+        );
+      }
+    } else {
+      console.warn(
+        "[rate-limit] Running in production with in-memory rate limiter. " +
+        "This is NOT safe across multiple server instances. " +
+        "Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN env vars to use Upstash Redis."
+      );
+    }
   }
 
-  const remaining = Math.max(0, config.requests - window.count);
-  const allowed = window.count < config.requests;
+  _backend = createMemoryBackend();
+  return _backend;
+}
 
-  if (allowed) window.count++;
+async function createUpstashBackend(_url: string, _token: string): Promise<RateLimitBackend> {
+  // @ts-expect-error optional dependency (install @upstash/ratelimit to enable)
+  const { Ratelimit } = await import("@upstash/ratelimit");
+  interface RatelimitInstance {
+    limit: (key: string) => Promise<{ success: boolean; remaining: number; reset: number }>;
+  }
+
+  const ratelimits = new Map<string, RatelimitInstance>();
 
   return {
-    allowed,
-    limit: config.requests === Infinity ? 999_999 : config.requests,
-    remaining: allowed ? remaining - 1 : 0,
-    resetAt: new Date(window.resetAt),
+    async check(key: string, config: RateLimitConfig): Promise<RateLimitResult> {
+      const windowKey = `${config.requests}/${config.windowMs}`;
+      let rl = ratelimits.get(windowKey);
+      if (!rl) {
+        rl = Ratelimit.slidingWindow(config.requests, `${config.windowMs}ms`) as unknown as RatelimitInstance;
+        ratelimits.set(windowKey, rl);
+      }
+
+      const result = await rl.limit(key);
+
+      return {
+        allowed: result.success,
+        limit: config.requests === Infinity ? 999_999 : config.requests,
+        remaining: result.remaining,
+        resetAt: new Date(Date.now() + (result.reset ? result.reset * 1000 : config.windowMs)),
+      };
+    },
   };
 }
 
-// Cleanup expired windows periodically to avoid memory leaks
-if (typeof setInterval !== "undefined") {
-  setInterval(() => {
-    const now = Date.now();
-    for (const [k, w] of store.entries()) {
-      if (now > w.resetAt) store.delete(k);
-    }
-  }, 60_000);
+export async function checkRateLimit(key: string, tier: string): Promise<RateLimitResult> {
+  const backend = await getBackend();
+  const config = TIER_LIMITS[tier] ?? TIER_LIMITS.FREE;
+  return await backend.check(key, config);
 }

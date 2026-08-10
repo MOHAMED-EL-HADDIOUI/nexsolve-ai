@@ -12,8 +12,11 @@ export default async function OnboardingPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/auth/signin");
 
-  // Track the onboarding first step experiment variant
   const variant = await getVariantAndTrack("onboarding_first_step", session.user.id);
 
-  return <OnboardingWizard firstStepVariant={variant} />;
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <OnboardingWizard firstStepVariant={variant} />
+    </div>
+  );
 }

@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
-import { Copy, Trash2, Plus, Key, Loader2, ShieldAlert } from "lucide-react";
+import { Copy, Trash2, Plus, Key, Loader2, ShieldAlert, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/lib/utils";
+import type { ApiKeyView } from "@/types";
 
 const ALL_SCOPES = [
   "problems:read",
@@ -17,20 +18,10 @@ const ALL_SCOPES = [
   "solutions:write",
 ] as const;
 
-interface ApiKey {
-  id: string;
-  name: string;
-  keyPrefix: string;
-  scopes: string[];
-  lastUsedAt: string | null;
-  expiresAt: string | null;
-  createdAt: string;
-}
-
 export default function ApiKeysPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const [keys, setKeys] = useState<ApiKey[]>([]);
+  const [keys, setKeys] = useState<ApiKeyView[]>([]);
   const [loading, setLoading] = useState(true);
   const [blocked, setBlocked] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -38,6 +29,7 @@ export default function ApiKeysPage() {
   const [selectedScopes, setSelectedScopes] = useState<string[]>(["problems:read"]);
   const [creating, setCreating] = useState(false);
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetch("/api/keys")
@@ -93,10 +85,21 @@ export default function ApiKeysPage() {
     }
   };
 
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast({ title: "Copied to clipboard" });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Failed to copy", variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/60" />
       </div>
     );
   }
@@ -105,11 +108,10 @@ export default function ApiKeysPage() {
     return (
       <div className="p-8 max-w-2xl mx-auto">
         <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <ShieldAlert className="h-12 w-12 text-muted-foreground" />
-          <h2 className="text-xl font-semibold">Enterprise feature</h2>
-          <p className="text-muted-foreground text-sm">
-            API keys require an Enterprise subscription. Upgrade to get programmatic access to
-            all your NexSolve AI data.
+          <ShieldAlert className="h-10 w-10 text-muted-foreground/40" />
+          <h2 className="text-lg font-bold">Enterprise feature</h2>
+          <p className="text-sm text-muted-foreground/70 max-w-sm">
+            API keys require an Enterprise subscription. Upgrade to get programmatic access.
           </p>
           <Button onClick={() => router.push("/pricing")}>View Enterprise Plan</Button>
         </div>
@@ -118,47 +120,49 @@ export default function ApiKeysPage() {
   }
 
   return (
-    <div className="p-8 max-w-3xl mx-auto space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold mb-1">API Keys</h1>
-          <p className="text-muted-foreground text-sm">
-            Use these keys to authenticate with the NexSolve AI REST API.
+    <div className="p-5 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6 animate-fade-in">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">API Keys</h1>
+          <p className="text-sm text-muted-foreground/70">
+            Authenticate with the NexSolve AI REST API
           </p>
         </div>
-        <Button size="sm" onClick={() => setShowForm((v) => !v)}>
-          <Plus className="h-4 w-4 mr-1" />
+        <Button size="sm" onClick={() => setShowForm((v) => !v)} className="gap-1.5">
+          <Plus className="h-4 w-4" />
           New Key
         </Button>
       </div>
 
-      {/* Revealed key — one-time display */}
+      {/* Revealed key */}
       {revealedKey && (
-        <Card className="border-green-500 bg-green-50 dark:bg-green-950">
+        <Card className="border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20">
           <CardHeader className="pb-2">
-            <CardTitle className="text-green-700 dark:text-green-300 text-base">
+            <CardTitle className="text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-2">
+              <Check className="h-4 w-4" />
               Key created — save it now
             </CardTitle>
-            <CardDescription>This key will not be shown again.</CardDescription>
+            <CardDescription>This key won&apos;t be shown again.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-2">
-              <code className="flex-1 break-all rounded bg-background px-3 py-2 text-sm font-mono">
+              <code className="flex-1 break-all rounded-lg bg-background/80 px-3 py-2.5 text-sm font-mono border border-border/30">
                 {revealedKey}
               </code>
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => { navigator.clipboard.writeText(revealedKey); toast({ title: "Copied" }); }}
+                className="shrink-0 h-9 w-9"
+                onClick={() => copyToClipboard(revealedKey)}
               >
-                <Copy className="h-4 w-4" />
+                {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Pass it as <code className="bg-background px-1 rounded">Authorization: Bearer {revealedKey.slice(0, 12)}…</code>
+            <p className="text-xs text-muted-foreground/60">
+              Pass as <code className="bg-background/60 px-1 py-0.5 rounded text-[10px] font-mono border border-border/20">Authorization: Bearer {revealedKey.slice(0, 12)}…</code>
             </p>
-            <Button variant="ghost" size="sm" onClick={() => setRevealedKey(null)}>
-              I've saved my key
+            <Button variant="ghost" size="sm" onClick={() => setRevealedKey(null)} className="text-xs h-8">
+              I&apos;ve saved my key
             </Button>
           </CardContent>
         </Card>
@@ -166,31 +170,32 @@ export default function ApiKeysPage() {
 
       {/* Create form */}
       {showForm && (
-        <Card>
-          <CardHeader>
+        <Card className="border-border/40 bg-card/50 shadow-sm">
+          <CardHeader className="pb-3">
             <CardTitle className="text-base">Create API Key</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <label className="text-sm font-medium mb-1 block">Key name</label>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Key name</label>
               <Input
                 placeholder="e.g. Production integration"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                className="h-10 border-border/60 focus:border-primary"
               />
             </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">Scopes</label>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Scopes</label>
               <div className="flex flex-wrap gap-2">
                 {ALL_SCOPES.map((scope) => (
                   <button
                     key={scope}
                     type="button"
                     onClick={() => toggleScope(scope)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium border transition-all cursor-pointer ${
                       selectedScopes.includes(scope)
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border hover:border-primary/50"
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                        : "bg-background border-border/50 hover:border-primary/30 text-muted-foreground/70"
                     }`}
                   >
                     {scope}
@@ -198,9 +203,10 @@ export default function ApiKeysPage() {
                 ))}
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 pt-1">
               <Button size="sm" onClick={handleCreate} disabled={creating}>
-                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Key"}
+                {creating ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+                Create Key
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             </div>
@@ -210,40 +216,41 @@ export default function ApiKeysPage() {
 
       {/* Key list */}
       {keys.length === 0 && !showForm ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <Key className="h-10 w-10 text-muted-foreground" />
+        <div className="flex flex-col items-center gap-3 py-14 text-center">
+          <Key className="h-8 w-8 text-muted-foreground/30" />
           <p className="text-sm font-medium">No API keys yet</p>
-          <p className="text-xs text-muted-foreground">Create a key to access the NexSolve AI REST API.</p>
+          <p className="text-xs text-muted-foreground/60">Create a key to access the REST API.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {keys.map((key) => (
-            <Card key={key.id}>
-              <CardContent className="pt-4 pb-4">
+            <Card key={key.id} className="border-border/40 bg-card/50 shadow-sm">
+              <CardContent className="p-4.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="font-medium text-sm">{key.name}</span>
-                      <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded font-mono">
+                      <code className="text-[11px] text-muted-foreground/50 bg-muted/50 px-2 py-0.5 rounded font-mono border border-border/20">
                         {key.keyPrefix}…
                       </code>
                     </div>
-                    <div className="flex flex-wrap gap-1 mt-2">
+                    <div className="flex flex-wrap gap-1.5 mt-2">
                       {key.scopes.map((s) => (
-                        <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+                        <Badge key={s} variant="outline" className="text-[10px] font-mono border-border/30">{s}</Badge>
                       ))}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="text-[11px] text-muted-foreground/50 mt-2">
                       Created {formatDate(new Date(key.createdAt))}
-                      {key.lastUsedAt && ` · Last used ${formatDate(new Date(key.lastUsedAt))}`}
+                      {key.lastUsedAt && ` · Used ${formatDate(new Date(key.lastUsedAt))}`}
                       {key.expiresAt && ` · Expires ${formatDate(new Date(key.expiresAt))}`}
                     </p>
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-destructive shrink-0"
+                    className="h-8 w-8 text-destructive/60 hover:text-destructive shrink-0"
                     onClick={() => handleRevoke(key.id, key.name)}
+                    aria-label={`Revoke ${key.name}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -254,12 +261,13 @@ export default function ApiKeysPage() {
         </div>
       )}
 
-      <Card className="bg-muted/50">
-        <CardContent className="pt-4 pb-4">
-          <p className="text-xs text-muted-foreground">
-            Base URL: <code className="bg-background px-1 rounded">{process.env.NEXT_PUBLIC_APP_URL ?? "https://nexsolve.ai"}/api/v1</code>
-            {" · "}
-            <a href="/openapi.yaml" className="text-primary underline" target="_blank">
+      {/* Base URL */}
+      <Card className="bg-muted/20 border-border/30">
+        <CardContent className="p-4">
+          <p className="text-xs text-muted-foreground/60">
+            Base URL: <code className="bg-background/60 px-1.5 py-0.5 rounded text-[11px] font-mono border border-border/20">{process.env.NEXT_PUBLIC_APP_URL ?? "https://nexsolve.ai"}/api/v1</code>
+            {` · `}
+            <a href="/openapi.yaml" className="text-primary hover:underline font-medium" target="_blank" rel="noopener noreferrer">
               OpenAPI spec
             </a>
           </p>

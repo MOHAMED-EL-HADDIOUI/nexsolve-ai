@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { parseMentions } from "@/lib/parse-mentions";
 import { triggerProblemEvent } from "@/lib/pusher";
 import { z } from "zod";
@@ -243,8 +244,8 @@ export async function GET(req: NextRequest) {
     }
 
     // Build where clause
-    const where: any = {
-      deletedAt: null, // Exclude soft-deleted comments
+    const where: Prisma.CommentWhereInput = {
+      deletedAt: null,
     };
 
     if (problemId) {

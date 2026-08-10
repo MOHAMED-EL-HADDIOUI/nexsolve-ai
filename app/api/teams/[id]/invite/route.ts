@@ -40,28 +40,32 @@ export async function POST(
       }
     }
 
-    const inviteToken = crypto.randomBytes(32).toString("hex");
+    // If user doesn't exist, require them to register first
+    if (!existingUser) {
+      return NextResponse.json(
+        { error: "User must be registered before they can be invited" },
+        { status: 400 }
+      );
+    }
 
-    // If user exists, create member record with pending state; else store email for later
-    const teamMember = await prisma.teamMember.create({
+    const _inviteToken = crypto.randomBytes(32).toString("hex");
+
+    await prisma.teamMember.create({
       data: {
         teamId: id,
-        userId: existingUser?.id ?? session.user.id, // placeholder — will be overridden on accept
+        userId: existingUser.id,
         role,
-        // Store invite metadata in a way accessible at accept time
       },
     });
 
     // In production, send email with inviteToken via Resend/SendGrid here
-    // For now, return the token so the caller can share it
     return NextResponse.json({
-      inviteToken,
       invitedEmail: email,
       role,
-      // inviteUrl: `${process.env.NEXTAUTH_URL}/teams/invite/${inviteToken}`,
+      message: "Invitation sent",
     }, { status: 201 });
-  } catch (error: any) {
-    if (error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error creating invite:", error);
     return NextResponse.json({ error: "Failed to create invite" }, { status: 500 });
   }

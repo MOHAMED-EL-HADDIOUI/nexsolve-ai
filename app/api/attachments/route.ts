@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 const listAttachmentsSchema = z.object({
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Build where clause
-    const where: any = {};
+    const where: Prisma.AttachmentWhereInput = {};
 
     if (problemId) {
       where.problemId = problemId;

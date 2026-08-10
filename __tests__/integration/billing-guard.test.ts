@@ -12,12 +12,12 @@ const { state, prismaMock, permsMock } = vi.hoisted(() => {
 
   const tx = {
     creditBalance: {
-      upsert: vi.fn(async ({ where, update, create }: any) => {
+      upsert: vi.fn(async ({ where, update, create }: { where: { userId: string }; update: { credits?: { increment?: number } }; create?: { credits?: number } }) => {
         if (update?.credits?.increment) s.balance += update.credits.increment;
         else if (s.balance === 0 && create) s.balance = create.credits ?? 0;
         return { userId: where.userId, credits: s.balance };
       }),
-      updateMany: vi.fn(async ({ where, data }: any) => {
+      updateMany: vi.fn(async ({ where, data }: { where: { credits?: { gte?: number } }; data: { credits?: { decrement?: number } } }) => {
         const need = data.credits?.decrement ?? 0;
         const guard = where.credits?.gte ?? 0;
         if (s.balance >= guard) {
@@ -26,10 +26,10 @@ const { state, prismaMock, permsMock } = vi.hoisted(() => {
         }
         return { count: 0 };
       }),
-      findUnique: vi.fn(async ({ where }: any) => ({ userId: where.userId, credits: s.balance })),
+      findUnique: vi.fn(async ({ where }: { where: { userId: string } }) => ({ userId: where.userId, credits: s.balance })),
     },
     creditTransaction: {
-      create: vi.fn(async ({ data }: any) => {
+      create: vi.fn(async ({ data }: { data: { amount: number; type: string } }) => {
         s.transactionsLog.push(data);
         return data;
       }),
@@ -40,7 +40,7 @@ const { state, prismaMock, permsMock } = vi.hoisted(() => {
     creditBalance: tx.creditBalance,
     creditTransaction: {
       ...tx.creditTransaction,
-      findUnique: vi.fn(async ({ where }: any) =>
+      findUnique: vi.fn(async ({ where }: { where: { externalId: string } }) =>
         s.existingExternalIds.has(where.externalId)
           ? { id: "existing", externalId: where.externalId }
           : null
@@ -49,6 +49,7 @@ const { state, prismaMock, permsMock } = vi.hoisted(() => {
     monthlyBudget: {
       findUnique: vi.fn(async () => (s.blockedAt ? { blockedAt: s.blockedAt } : null)),
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     $transaction: vi.fn(async (cb: any) => cb(tx)),
   };
 

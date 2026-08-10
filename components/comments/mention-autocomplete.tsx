@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2 } from "lucide-react";
@@ -28,9 +28,41 @@ export function MentionAutocomplete({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
+  const fetchUsers = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const mockUsers: User[] = [
+        {
+          id: "1",
+          name: "John Doe",
+          email: "john@example.com",
+          image: null,
+        },
+        {
+          id: "2",
+          name: "Jane Smith",
+          email: "jane@example.com",
+          image: null,
+        },
+      ].filter(
+        (user) =>
+          user.name?.toLowerCase().includes(query.toLowerCase()) &&
+          user.id !== session?.user?.id
+      );
+
+      setUsers(mockUsers);
+      setSelectedIndex(0);
+    } catch (_error) {
+      console.error("Error fetching users:", _error);
+      setUsers([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [query, session?.user?.id]);
+
   useEffect(() => {
     fetchUsers();
-  }, [query]);
+  }, [fetchUsers]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -54,43 +86,6 @@ export function MentionAutocomplete({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [users, selectedIndex, onSelect, onClose]);
-
-  const fetchUsers = async () => {
-    setIsLoading(true);
-    try {
-      // In a real implementation, this would fetch team members or users
-      // For now, we'll use a mock implementation
-      // TODO: Create /api/users/search endpoint for team member search
-
-      // Mock data - replace with actual API call
-      const mockUsers: User[] = [
-        {
-          id: "1",
-          name: "John Doe",
-          email: "john@example.com",
-          image: null,
-        },
-        {
-          id: "2",
-          name: "Jane Smith",
-          email: "jane@example.com",
-          image: null,
-        },
-      ].filter(
-        (user) =>
-          user.name?.toLowerCase().includes(query.toLowerCase()) &&
-          user.id !== session?.user?.id
-      );
-
-      setUsers(mockUsers);
-      setSelectedIndex(0);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      setUsers([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   if (isLoading) {
     return (

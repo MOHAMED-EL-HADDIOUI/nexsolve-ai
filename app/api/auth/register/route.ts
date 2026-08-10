@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    const rl = checkRateLimit(`register:${ip}`, "FREE");
+    const rl = await checkRateLimit(`register:${ip}`, "FREE");
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Too many signup attempts. Try again later.", resetAt: rl.resetAt },
@@ -46,7 +46,11 @@ export async function POST(req: NextRequest) {
     });
 
     if (existingUser) {
-      return NextResponse.json({ error: "User already exists" }, { status: 400 });
+      // Return generic success to prevent user enumeration — do NOT leak user data
+      return NextResponse.json(
+        { message: "If this email is not already registered, an account has been created." },
+        { status: 201 }
+      );
     }
 
     // Hash password

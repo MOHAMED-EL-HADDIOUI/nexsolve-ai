@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { Brain, Home, Plus, FolderOpen, Settings, LogOut, BarChart2, Users, LayoutTemplate } from "lucide-react";
+import {
+  Brain, Home, Plus, FolderOpen, Settings, LogOut,
+  BarChart2, Users, LayoutTemplate
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "@/components/search";
 import { CreditBalanceBadge } from "@/components/credits/credit-balance-badge";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function DashboardNav() {
   const pathname = usePathname();
@@ -25,12 +28,28 @@ export function DashboardNav() {
     { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
   ];
 
+  const isActive = (item: typeof navItems[number]) =>
+    item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/");
+  const initials = session?.user?.name
+    ?.split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2) ?? "U";
+
   return (
-    <aside className="w-64 border-r bg-muted/50 flex flex-col">
-      <div className="p-4 border-b space-y-3">
-        <Link href="/dashboard" className="flex items-center space-x-2 px-2">
-          <Brain className="h-7 w-7 text-primary" />
-          <span className="text-lg font-bold">NexSolve AI</span>
+    <aside className="w-64 border-r border-border/50 bg-card/30 backdrop-blur-sm flex flex-col h-full">
+      {/* Brand Header */}
+      <div className="p-4.5 border-b border-border/40 space-y-3.5 shrink-0">
+        <Link href="/dashboard" className="flex items-center gap-2.5 px-2 cursor-pointer group">
+          <div className="p-1.5 rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 group-hover:from-primary/25 group-hover:to-primary/10 transition-all duration-300">
+            <Brain className="h-5.5 w-5.5 text-primary" />
+          </div>
+          <span className="text-base font-bold tracking-tight">
+            NexSolve AI
+          </span>
         </Link>
         <CommandPalette />
         <div className="px-2">
@@ -38,24 +57,25 @@ export function DashboardNav() {
         </div>
       </div>
 
-      <nav className="flex-1 p-4 space-y-2">
+      {/* Navigation */}
+      <nav className="flex-1 px-3.5 py-4 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = item.exact
-            ? pathname === item.href
-            : pathname === item.href || pathname.startsWith(item.href + "/");
-
+          const active = isActive(item);
           return (
-            <Link key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href} className="block cursor-pointer">
               <div
                 className={cn(
-                  "flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                  "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative",
+                  active
+                    ? "bg-primary/10 text-primary shadow-xs"
+                    : "text-muted-foreground/70 hover:text-foreground hover:bg-muted/60"
                 )}
               >
-                <Icon className="h-5 w-5" />
+                {active && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-primary animate-scale-in" />
+                )}
+                <Icon className={cn("h-4.5 w-4.5 shrink-0", active && "text-primary")} />
                 <span>{item.label}</span>
               </div>
             </Link>
@@ -63,30 +83,37 @@ export function DashboardNav() {
         })}
       </nav>
 
-      <div className="p-4 border-t space-y-4">
-        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg border bg-background/50">
-          <span className="text-xs font-medium text-muted-foreground">Appearance</span>
+      {/* Bottom section */}
+      <div className="p-4 border-t border-border/40 space-y-3.5 shrink-0">
+        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg border border-border/30 bg-background/40">
+          <span className="text-xs font-medium text-muted-foreground">Theme</span>
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center space-x-3 px-3 py-2">
-          <Avatar className="h-8 w-8">
+        <div className="flex items-center gap-3 px-3 py-1.5">
+          <Avatar className="h-8 w-8 shrink-0 ring-2 ring-border/30">
             <AvatarImage src={session?.user?.image || ""} />
-            <AvatarFallback>{session?.user?.name?.[0] || "U"}</AvatarFallback>
+            <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
+              {initials}
+            </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{session?.user?.name}</p>
-            <p className="text-xs text-muted-foreground truncate">{session?.user?.email}</p>
+            <p className="text-xs font-semibold truncate leading-tight">
+              {session?.user?.name || "User"}
+            </p>
+            <p className="text-[10px] text-muted-foreground/70 truncate leading-tight mt-0.5">
+              {session?.user?.email}
+            </p>
           </div>
         </div>
 
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start text-destructive hover:text-destructive"
+          className="w-full justify-start gap-2 text-muted-foreground/70 hover:text-destructive hover:bg-destructive/5 transition-all h-9 text-xs font-medium"
           onClick={() => signOut({ callbackUrl: "/" })}
         >
-          <LogOut className="h-4 w-4 mr-2" />
+          <LogOut className="h-4 w-4" />
           Sign Out
         </Button>
       </div>

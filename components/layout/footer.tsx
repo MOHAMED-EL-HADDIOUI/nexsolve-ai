@@ -5,27 +5,31 @@ import { Brain, Twitter, Linkedin, Github, Mail } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 export function Footer() {
-  return (
-    <footer className="relative border-t border-border/40 bg-muted/30 dark:bg-muted/10 overflow-hidden">
-      {/* Decorative Blur Blob */}
-      <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-primary/5 rounded-full blur-3xl -z-10 pointer-events-none" />
+  const year = new Date().getFullYear();
 
-      <div className="container mx-auto max-w-7xl px-4 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-10 md:gap-8">
+  return (
+    <footer className="relative border-t border-border/50 bg-muted/20 dark:bg-muted/5 overflow-hidden">
+      {/* Decorative gradient blob */}
+      <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-gradient-radial from-primary/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
+      <div className="absolute -top-32 -right-32 w-80 h-80 bg-gradient-radial from-emerald-500/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
+
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-14 sm:py-16">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 sm:gap-10">
           {/* Brand Info */}
-          <div className="col-span-2 space-y-5">
-            <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
-              <div className="p-2 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-all duration-300">
+          <div className="col-span-2 space-y-4.5">
+            <Link href="/" className="flex items-center gap-2.5 group cursor-pointer w-fit">
+              <div className="p-2 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 group-hover:from-primary/20 group-hover:to-primary/10 transition-all duration-300">
                 <Brain className="h-5 w-5 text-primary" />
               </div>
               <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-foreground via-foreground/90 to-primary bg-clip-text text-transparent">
                 NexSolve AI
               </span>
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Empowering engineers, teams, and visionaries to decompose complex problems and build structured AI-powered solutions in minutes.
+            <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-sm">
+              Empowering engineers, teams, and visionaries to decompose complex problems and build
+              structured AI-powered solutions in minutes.
             </p>
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
               {[
                 { href: "https://twitter.com", icon: Twitter, label: "Twitter" },
                 { href: "https://linkedin.com", icon: Linkedin, label: "LinkedIn" },
@@ -38,94 +42,83 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="p-2 rounded-lg bg-card border border-border/40 hover:border-primary/30 hover:bg-primary/5 hover:text-primary transition-all duration-300 shadow-sm cursor-pointer"
+                  className="p-2.5 rounded-xl bg-card border border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:text-primary transition-all duration-200 shadow-sm hover:shadow-md"
                 >
-                  <Icon className="h-4.5 w-4.5" />
+                  <Icon className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Column 1: Product */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm tracking-wider uppercase text-foreground/80 font-mono">
+          {/* Column 1 */}
+          <div className="space-y-3.5">
+            <h3 className="font-semibold text-xs tracking-widest uppercase text-foreground/60">
               Product
             </h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/features" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Features
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/use-cases" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Use Cases
-                </Link>
-              </li>
+              {[
+                { href: "/features", label: "Features" },
+                { href: "/pricing", label: "Pricing" },
+              ].map(({ href, label }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 2: Company */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm tracking-wider uppercase text-foreground/80 font-mono">
+          {/* Column 2 */}
+          <div className="space-y-3.5">
+            <h3 className="font-semibold text-xs tracking-widest uppercase text-foreground/60">
               Company
             </h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Contact
-                </Link>
-              </li>
+              {[
+                { href: "/about", label: "About" },
+                { href: "/contact", label: "Contact" },
+              ].map(({ href, label }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 3: Support */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm tracking-wider uppercase text-foreground/80 font-mono">
+          {/* Column 3 */}
+          <div className="space-y-3.5">
+            <h3 className="font-semibold text-xs tracking-widest uppercase text-foreground/60">
               Support
             </h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/help" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Help Center
-                </Link>
-              </li>
-              <li>
-                <Link href="/docs" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  Documentation
-                </Link>
-              </li>
-              <li>
-                <Link href="/api" className="text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  API Reference
-                </Link>
-              </li>
+              {[{ href: "/help", label: "Help Center" }].map(({ href, label }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        <Separator className="my-10 bg-border/60" />
+        <Separator className="my-8 sm:my-10 bg-border/50" />
 
-        <div className="flex flex-col md:flex-row justify-between items-center text-xs text-muted-foreground gap-4">
-          <p>
-            &copy; {new Date().getFullYear()} NexSolve AI. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center text-xs text-muted-foreground gap-4">
+          <p>&copy; {year} NexSolve AI. All rights reserved.</p>
+          <div className="flex items-center gap-5">
             <Link href="/privacy" className="hover:text-primary transition-colors cursor-pointer">
               Privacy Policy
             </Link>

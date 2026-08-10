@@ -7,6 +7,7 @@ import { triggerProblemEvent } from "@/lib/pusher";
 import { fireWebhooks } from "@/lib/integrations/webhooks";
 import { sendSlackMessage, buildProblemSolvedBlock } from "@/lib/integrations/slack";
 import type { NodeStatus, ProblemNode } from "@/types";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 const bodySchema = z.object({
@@ -61,7 +62,7 @@ export async function PATCH(
     await prisma.$transaction([
       prisma.problem.update({
         where: { id },
-        data: { treeData: updatedTree as any },
+        data: { treeData: updatedTree as unknown as Prisma.JsonObject },
       }),
       prisma.activityLog.create({
         data: {

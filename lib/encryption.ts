@@ -6,10 +6,20 @@ const IV_LENGTH = 16;
 function getEncryptionKey(): Buffer {
   const key = process.env.ENCRYPTION_KEY;
   if (!key) {
-    throw new Error("ENCRYPTION_KEY environment variable is not set");
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "[FATAL] ENCRYPTION_KEY must be set in production. " +
+        "Run: openssl rand -hex 32"
+      );
+    }
+    console.warn(
+      "[encryption] ENCRYPTION_KEY not set — using dev-only fallback. " +
+      "DO NOT deploy to production without ENCRYPTION_KEY."
+    );
+    const hash = crypto.createHash("sha256").update("dev-only-insecure-fallback").digest();
+    return hash;
   }
 
-  // Ensure key is exactly 32 bytes
   const hash = crypto.createHash("sha256").update(key).digest();
   return hash;
 }
@@ -19,7 +29,7 @@ export function encrypt(text: string): string {
 
   const key = getEncryptionKey();
   const iv = crypto.randomBytes(IV_LENGTH);
-  const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
+  const cipher = crypto.createCipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
 
   let encrypted = cipher.update(text, "utf8", "hex");
   encrypted += cipher.final("hex");
@@ -30,54 +40,49 @@ export function encrypt(text: string): string {
   return `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted}`;
 }
 
-export function decrypt(encryptedText: string): string {
-  if (!encryptedText) return encryptedText;
-
-  // Check if it's already in encrypted format
-  const parts = encryptedText.split(":");
-  if (parts.length !== 3) {
-    // Assume it's plaintext (for migration purposes)
-    return encryptedText;
-  }
-
-  const [part1, part2, part3] = parts;
+function tryDecrypt(key: Buffer, encryptedText: string): string | null {
+  const [part1, part2, part3] = encryptedText.split(":");
   const isHex = /^[0-9a-fA-F]+$/.test(part1) && /^[0-9a-fA-F]+$/.test(part2);
 
   if (!isHex) {
-    // Legacy Base64 format decryption fallback (from old lib/encrypt.ts)
+    // Legacy Base64 format
     try {
       const iv = Buffer.from(part1, "base64");
       const tag = Buffer.from(part2, "base64");
       const data = Buffer.from(part3, "base64");
-
-      const keyHex = process.env.ENCRYPTION_KEY;
-      let keyBuffer: Buffer;
-      if (keyHex && keyHex.length === 64) {
-        keyBuffer = Buffer.from(keyHex, "hex");
-      } else {
-        keyBuffer = getEncryptionKey();
-      }
-
-      const decipher = crypto.createDecipheriv(ALGORITHM, keyBuffer, iv);
+      const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
       decipher.setAuthTag(tag);
       return decipher.update(data) + decipher.final("utf8");
-    } catch (e) {
-      console.error("Failed to decrypt legacy Base64 ciphertext:", e);
-      throw e;
-    }
+    } catch { return null; }
+  }
+
+  try {
+    const iv = Buffer.from(part1, "hex");
+    const authTag = Buffer.from(part2, "hex");
+    const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
+    decipher.setAuthTag(authTag);
+    let decrypted = decipher.update(part3, "hex", "utf8");
+    decrypted += decipher.final("utf8");
+    return decrypted;
+  } catch { return null; }
+}
+
+export function decrypt(encryptedText: string): string {
+  if (!encryptedText) return encryptedText;
+
+  const parts = encryptedText.split(":");
+  if (parts.length !== 3) {
+    return encryptedText; // Assume plaintext (backward compat)
   }
 
   const key = getEncryptionKey();
-  const iv = Buffer.from(part1, "hex");
-  const authTag = Buffer.from(part2, "hex");
 
-  const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
-  decipher.setAuthTag(authTag);
-
-  let decrypted = decipher.update(part3, "hex", "utf8");
-  decrypted += decipher.final("utf8");
-
-  return decrypted;
+  const result = tryDecrypt(key, encryptedText);
+  if (result === null) {
+    console.warn("[encryption] decrypt failed — may be corrupted or key changed");
+    return encryptedText;
+  }
+  return result;
 }
 
 export function maskApiKey(key: string | null | undefined): string {

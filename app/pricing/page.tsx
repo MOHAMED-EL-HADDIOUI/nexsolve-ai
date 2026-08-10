@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { PricingCta } from "@/components/pricing-cta";
+import { PricingCta } from "@/components/marketing/pricing-cta";
 import { getVariantAndTrack } from "@/lib/ab-test";
-import { PublicNav } from "@/components/public-nav";
-import { Footer } from "@/components/footer";
-import { Sparkles, HelpCircle } from "lucide-react";
+import { PublicNav } from "@/components/layout/public-nav";
+import { Footer } from "@/components/layout/footer";
+import { Sparkles, HelpCircle, ArrowUpRight } from "lucide-react";
 
 const PLANS = [
   {
@@ -67,7 +66,7 @@ const PLANS = [
 const FAQ = [
   {
     q: "Can I change plans or billing cycles later?",
-    a: "Yes. You can upgrade, downgrade, or switch between monthly and annual plans at any time in your dashboard settings. Upgrades apply immediately; downgrades are prorated.",
+    a: "Yes. You can upgrade, downgrade, or switch between monthly and annual plans at any time. Upgrades apply immediately; downgrades are prorated.",
   },
   {
     q: "What payment systems do you support?",
@@ -85,87 +84,65 @@ const FAQ = [
 
 export default async function PricingPage() {
   const session = await getServerSession(authOptions);
-  const freeCtaVariant = await getVariantAndTrack(
-    "pricing_cta_copy",
-    session?.user?.id
-  );
+  const freeCtaVariant = await getVariantAndTrack("pricing_cta_copy", session?.user?.id);
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
-      {/* Visual background decorations */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-radial from-primary/10 via-primary/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
       <div className="absolute bottom-[200px] left-[-10%] w-[400px] h-[400px] bg-gradient-radial from-emerald-500/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
-
-      {/* Global dot grid pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02] -z-20 pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
-          backgroundSize: "32px 32px",
-        }}
+      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02] -z-20 pointer-events-none"
+        style={{ backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`, backgroundSize: "32px 32px" }}
       />
 
       <PublicNav />
 
-      {/* ── Pricing Hero ── */}
       <section className="relative pt-16 pb-12 md:pt-24 md:pb-16 lg:pt-32 lg:pb-20">
         <div className="container mx-auto max-w-7xl px-4">
           <div className="text-center mb-16 animate-fade-up space-y-4">
-            <div className="inline-flex items-center gap-2.5 px-4.5 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 text-xs font-semibold tracking-wide text-primary uppercase select-none">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 text-xs font-semibold tracking-wide text-primary uppercase select-none">
               <Sparkles className="h-3.5 w-3.5" />
-              Flexible Subscription Options
+              Flexible Plans
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight font-mono">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight">
               Simple, Transparent Pricing
             </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground/80 max-w-2xl mx-auto leading-relaxed">
               Find the perfect plan to boost your problem-solving velocity. Upgrade or downgrade seamlessly as your demands change.
             </p>
           </div>
 
-          {/* Pricing CTA Widget */}
-          <PricingCta
-            plans={PLANS}
-            isLoggedIn={!!session}
-            freeCtaVariant={freeCtaVariant}
-          />
+          <PricingCta plans={PLANS} isLoggedIn={!!session} freeCtaVariant={freeCtaVariant} />
 
-          <div className="mt-16 text-center space-y-2.5 animate-fade-in text-xs sm:text-sm text-muted-foreground">
+          <div className="mt-16 text-center space-y-2 animate-fade-in text-xs sm:text-sm text-muted-foreground/70">
             <p>All premium tiers come with a 14-day money-back guarantee.</p>
             <p>
               Looking for custom volume pricing?{" "}
-              <a
-                href="mailto:sales@nexsolve.ai"
-                className="text-primary hover:underline font-semibold cursor-pointer"
-              >
-                Contact our sales team
+              <a href="mailto:sales@nexsolve.ai" className="text-primary hover:underline font-semibold cursor-pointer inline-flex items-center gap-0.5">
+                Contact our sales team <ArrowUpRight className="h-3 w-3" />
               </a>
             </p>
           </div>
         </div>
       </section>
 
-      {/* ── Redesigned FAQ Accordion ── */}
+      {/* FAQ */}
       <section className="py-20 md:py-24 bg-muted/30 dark:bg-muted/5 border-t border-border/40">
         <div className="container mx-auto max-w-4xl px-4">
-          <div className="text-center mb-16">
-            <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3 font-mono">
-              Faq
+          <div className="text-center mb-12">
+            <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3">
+              FAQ
             </p>
-            <h2 className="text-3xl font-bold font-mono">Common Questions</h2>
+            <h2 className="text-3xl md:text-4xl font-bold">Common Questions</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 stagger-children">
+          <div className="grid md:grid-cols-2 gap-5 stagger-children">
             {FAQ.map(({ q, a }) => (
-              <div
-                key={q}
-                className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-2xl p-6.5 hover:border-primary/20 hover:shadow-md transition-all duration-300 transform hover:scale-[1.01] cursor-pointer"
-              >
-                <h3 className="font-bold font-mono flex items-start gap-2.5 mb-2.5">
+              <div key={q} className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-xl p-5 hover:border-primary/20 hover:shadow-sm transition-all duration-200">
+                <h3 className="font-bold text-sm flex items-start gap-2.5 mb-2">
                   <HelpCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <span>{q}</span>
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed pl-7.5">
+                <p className="text-sm text-muted-foreground/70 leading-relaxed pl-7">
                   {a}
                 </p>
               </div>

@@ -23,7 +23,7 @@ function rateLimit(identifier: string, limit: number = 10, windowMs: number = 60
   return true;
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 

@@ -120,7 +120,7 @@ export async function GET(
 
     return NextResponse.redirect(`${redirectBase}?success=${provider}`);
   } catch (err) {
-    console.error(`Integration callback error [${provider}]:`, err);
+    console.error("Integration callback error: provider=%s", provider, err);
     return NextResponse.redirect(`${redirectBase}?error=internal`);
   }
 }

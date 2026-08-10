@@ -102,7 +102,11 @@ export async function withRetry<T>(
       );
 
       console.warn(
-        `[ai-retry]${opts.label ? ` (${opts.label})` : ""} attempt ${attempt}/${opts.maxAttempts} failed – retrying in ${delay}ms`,
+        "[ai-retry] attempt %d/%d failed - retrying in %dms (label: %s)",
+        attempt,
+        opts.maxAttempts,
+        delay,
+        opts.label ?? "none",
         error instanceof Error ? error.message : error,
       );
 

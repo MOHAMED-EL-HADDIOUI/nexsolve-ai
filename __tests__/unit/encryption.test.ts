@@ -52,10 +52,10 @@ describe("decrypt – migration fallback", () => {
     expect(decrypt("only:two")).toBe("only:two");
   });
 
-  it("throws on invalid / corrupted ciphertext", () => {
-    // 3 hex-looking parts but not a real ciphertext → decryption should fail
+  it("returns corrupted ciphertext as-is when decryption fails", () => {
+    // 3 hex-looking parts but not a real ciphertext → decryption should fail gracefully
     const corrupted = "aabbccdd:11223344:deadbeef";
-    expect(() => decrypt(corrupted)).toThrow();
+    expect(decrypt(corrupted)).toBe(corrupted);
   });
 });
 

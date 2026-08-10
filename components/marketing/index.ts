@@ -1,2 +1,2 @@
-export { default as PricingCta } from './pricing-cta';
-export { default as Testimonials } from './testimonials';
+export { PricingCta } from './pricing-cta';
+export { Testimonials } from './testimonials';

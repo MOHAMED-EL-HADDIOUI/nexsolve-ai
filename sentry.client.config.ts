@@ -11,7 +11,7 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
         tracesSampleRate: 0.1,
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
-        beforeSend(event: any) {
+        beforeSend(event: { request?: { cookies?: Record<string, string> }; user?: { email?: string } }) {
           // Strip emails and tokens from any captured request data.
           if (event.request?.cookies) delete event.request.cookies;
           if (event.user?.email) delete event.user.email;

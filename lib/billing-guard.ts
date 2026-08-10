@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { deductCredits, type CreditOperation } from "@/lib/credits";
 import { getUserSubscriptionTier } from "@/lib/permissions";
+import { MONTHLY_BUDGET_USD } from "@/lib/ai-costs";
+import { logger } from "@/lib/logger";
 
 export type ChargeOk = { ok: true; remaining?: number; tier: string };
 export type ChargeFail =
@@ -12,8 +14,8 @@ export type ChargeResult = ChargeOk | ChargeFail;
 // Single gate for every AI-consuming endpoint.
 //
 //   ENTERPRISE → bypass everything.
-//   PRO        → blocked when MonthlyBudget.blockedAt is set for the current
-//                month (set by /api/cron/cost-check when $ spend ≥ 100% of cap).
+//   PRO        → real-time cumulative cost check against MonthlyBudget.
+//                Falls back to blockedAt flag (set by cron) as secondary check.
 //   FREE       → atomic credit deduction. 0 credits → 402.
 //
 // `externalId` lets the caller make the charge idempotent (e.g., pass the
@@ -31,10 +33,14 @@ export async function chargeAi(params: {
 
   if (tier === "PRO") {
     const month = new Date().toISOString().slice(0, 7);
+
+    // Real-time cumulative cost check: query MonthlyBudget (updated by logAiUsage).
     const budget = await prisma.monthlyBudget.findUnique({
       where: { userId_month: { userId: params.userId, month } },
-      select: { blockedAt: true },
+      select: { blockedAt: true, totalCost: true },
     });
+
+    // Check blockedAt (cron-driven secondary enforcement)
     if (budget?.blockedAt) {
       return {
         ok: false,
@@ -43,6 +49,32 @@ export async function chargeAi(params: {
         tier: "PRO",
       };
     }
+
+    // Proactive real-time check: if spend already exceeds the monthly cap,
+    // block immediately and set the blockedAt flag for future calls.
+    const monthlyCap = MONTHLY_BUDGET_USD.PRO || 5.0;
+    if (budget && Number(budget.totalCost) >= monthlyCap) {
+      logger.warn("PRO budget exceeded — hard blocking", {
+        userId: params.userId,
+        month,
+        totalCost: Number(budget.totalCost),
+        cap: monthlyCap,
+      });
+
+      // Set blockedAt so cron and future checks also catch this
+      await prisma.monthlyBudget.update({
+        where: { userId_month: { userId: params.userId, month } },
+        data: { blockedAt: new Date() },
+      });
+
+      return {
+        ok: false,
+        reason: "monthly_budget_exceeded",
+        blockedAt: new Date(),
+        tier: "PRO",
+      };
+    }
+
     return { ok: true, tier };
   }
 

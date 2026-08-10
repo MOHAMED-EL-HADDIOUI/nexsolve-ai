@@ -11,7 +11,7 @@ const { txState, txClient, mockPrisma } = vi.hoisted(() => {
 
   const client = {
     creditBalance: {
-      upsert: vi.fn(async ({ where, update, create }: any) => {
+      upsert: vi.fn(async ({ where, update, create }: { where: { userId: string }; update: { credits?: { increment?: number } }; create?: { credits?: number } }) => {
         if (update?.credits?.increment) {
           state.balance.credits += update.credits.increment;
         } else if (state.balance.credits === 0 && create) {
@@ -19,7 +19,7 @@ const { txState, txClient, mockPrisma } = vi.hoisted(() => {
         }
         return { userId: where.userId, credits: state.balance.credits };
       }),
-      updateMany: vi.fn(async ({ where, data }: any) => {
+      updateMany: vi.fn(async ({ where, data }: { where: { credits?: { gte?: number } }; data: { credits?: { decrement?: number } } }) => {
         const need = data.credits?.decrement ?? 0;
         const guard = where.credits?.gte ?? 0;
         if (state.balance.credits >= guard) {
@@ -28,16 +28,21 @@ const { txState, txClient, mockPrisma } = vi.hoisted(() => {
         }
         return { count: 0 };
       }),
-      findUnique: vi.fn(async ({ where }: any) => ({
+      findUnique: vi.fn(async ({ where }: { where: { userId: string } }) => ({
         userId: where.userId,
         credits: state.balance.credits,
       })),
     },
     creditTransaction: {
-      create: vi.fn(async ({ data }: any) => {
+      create: vi.fn(async ({ data }: { data: { amount: number; type: string; externalId?: string } }) => {
         state.transactionsLog.push(data);
         return data;
       }),
+      findUnique: vi.fn(async ({ where }: { where: { externalId: string } }) =>
+        state.existingExternalIds.has(where.externalId)
+          ? { id: "existing", externalId: where.externalId }
+          : null
+      ),
     },
   };
 
@@ -45,12 +50,13 @@ const { txState, txClient, mockPrisma } = vi.hoisted(() => {
     creditBalance: client.creditBalance,
     creditTransaction: {
       ...client.creditTransaction,
-      findUnique: vi.fn(async ({ where }: any) =>
+      findUnique: vi.fn(async ({ where }: { where: { externalId: string } }) =>
         state.existingExternalIds.has(where.externalId)
           ? { id: "existing", externalId: where.externalId }
           : null
       ),
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     $transaction: vi.fn(async (cb: any) => cb(client)),
   };
 

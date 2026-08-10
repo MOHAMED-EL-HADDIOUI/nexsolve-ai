@@ -9,11 +9,9 @@ import {
   Shield,
   Sparkles,
   ChevronRight,
-  CheckCircle2,
-  Lock,
 } from "lucide-react";
-import { PublicNav } from "@/components/public-nav";
-import { Footer } from "@/components/footer";
+import { PublicNav } from "@/components/layout/public-nav";
+import { Footer } from "@/components/layout/footer";
 
 const FEATURES = [
   {
@@ -84,13 +82,13 @@ export default function Home() {
               Next-Gen Problem Decomposition
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.08] font-mono">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08]">
               Deconstruct Complex
               <br />
               Challenges with <span className="bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 bg-clip-text text-transparent">AI Intelligence</span>
             </h1>
 
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed font-sans">
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Break down any corporate roadblock or technical challenge into a structured tree of sub-problems. Generate actionable, budget-conscious solutions in seconds.
             </p>
 

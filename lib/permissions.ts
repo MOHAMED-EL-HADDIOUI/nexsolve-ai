@@ -41,30 +41,18 @@ export async function canUserAccessProblem(
   userId: string,
   problemId: string
 ): Promise<boolean> {
-  const { prisma } = await import("@/lib/prisma");
-
-  const problem = await prisma.problem.findUnique({
-    where: { id: problemId },
-    include: {
-      team: {
-        include: {
-          members: {
-            where: { userId },
-          },
-        },
-      },
+  const problem = await prisma.problem.findFirst({
+    where: {
+      id: problemId,
+      OR: [
+        { userId },
+        { team: { members: { some: { userId } } } },
+      ],
     },
+    select: { id: true },
   });
 
-  if (!problem) return false;
-
-  // Owner has access
-  if (problem.userId === userId) return true;
-
-  // Team member has access
-  if (problem.team && problem.team.members.length > 0) return true;
-
-  return false;
+  return problem !== null;
 }
 
 export async function getUserSubscriptionTier(userId: string): Promise<string> {
@@ -72,7 +60,6 @@ export async function getUserSubscriptionTier(userId: string): Promise<string> {
   const cached = cache.get<string>(cacheKey);
   if (cached) return cached;
 
-  const { prisma } = await import("@/lib/prisma");
   const subscription = await prisma.subscription.findFirst({
     where: {
       userId,
@@ -89,7 +76,6 @@ export async function canUserCreateProblem(userId: string): Promise<{
   allowed: boolean;
   reason?: string;
 }> {
-  const { prisma } = await import("@/lib/prisma");
 
   const tier = await getUserSubscriptionTier(userId);
 
@@ -97,15 +83,13 @@ export async function canUserCreateProblem(userId: string): Promise<{
     return { allowed: true };
   }
 
-  // Check free tier limit
-  const currentMonth = new Date();
-  currentMonth.setDate(1);
-  currentMonth.setHours(0, 0, 0, 0);
+  // Check free tier limit — rolling 30-day window
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
   const problemCount = await prisma.problem.count({
     where: {
       userId,
-      createdAt: { gte: currentMonth },
+      createdAt: { gte: thirtyDaysAgo },
     },
   });
 
@@ -156,5 +140,7 @@ export function sanitizeInput(input: string): string {
   return input
     .trim()
     .replace(/[<>]/g, "") // Remove potential HTML tags
+    .replace(/javascript:/gi, "") // Remove javascript: protocol
+    .replace(/on\w+\s*=/gi, "") // Remove event handlers
     .substring(0, 10000); // Limit length
 }

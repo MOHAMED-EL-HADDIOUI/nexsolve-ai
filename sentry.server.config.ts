@@ -8,10 +8,10 @@ if (process.env.SENTRY_DSN) {
       Sentry.init({
         dsn: process.env.SENTRY_DSN,
         tracesSampleRate: 0.05,
-        beforeSend(event: any) {
+        beforeSend(event: { request?: { headers?: Record<string, string> }; user?: { email?: string } }) {
           // Redact common PII fields from request data.
           if (event.request?.headers) {
-            const h = event.request.headers as Record<string, string>;
+            const h = event.request.headers;
             delete h.authorization;
             delete h.cookie;
           }

@@ -23,10 +23,9 @@ function signPayload(secret: string, body: string): string {
 async function deliverWebhook(url: string, secret: string, payload: WebhookPayload): Promise<void> {
   let safeUrl: string;
   try {
-    const allowLocalhost = process.env.NODE_ENV !== "production";
-    safeUrl = validateSafeOutboundUrl(url, { allowLocalhost });
+    safeUrl = validateSafeOutboundUrl(url);
   } catch (error) {
-    console.error(`Blocked unsafe webhook delivery to URL ${url}:`, error);
+    console.error("Blocked unsafe webhook delivery to URL: %s", url, error);
     return; // Skip unsafe URL
   }
 

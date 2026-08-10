@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/dashboard/settings", label: "Profile & AI" },
@@ -15,8 +16,8 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <div className="border-b bg-background sticky top-0 z-10">
-      <div className="max-w-4xl mx-auto px-8 flex gap-1 overflow-x-auto">
+    <div className="border-b border-border/40 bg-background/60 backdrop-blur-sm sticky top-0 z-10">
+      <div className="max-w-4xl mx-auto px-6 sm:px-8 flex gap-0.5 overflow-x-auto scrollbar-none">
         {TABS.map((tab) => {
           const isActive =
             tab.href === "/dashboard/settings"
@@ -26,13 +27,17 @@ export function SettingsNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`shrink-0 px-3 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={cn(
+                "shrink-0 px-3.5 py-3 text-xs sm:text-sm font-medium transition-all duration-200 relative whitespace-nowrap",
                 isActive
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
+                  ? "text-foreground"
+                  : "text-muted-foreground/60 hover:text-foreground"
+              )}
             >
               {tab.label}
+              {isActive && (
+                <span className="absolute bottom-0 inset-x-3 h-0.5 bg-gradient-to-r from-primary/80 to-primary rounded-full animate-scale-in" />
+              )}
             </Link>
           );
         })}

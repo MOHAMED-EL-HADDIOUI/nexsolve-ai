@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { calculateStreak } from "@/lib/analytics";
-import { unstable_cache } from "next/cache";
+
 
 function buildChart(events: { createdAt: Date }[], days = 30) {
   const now = new Date();

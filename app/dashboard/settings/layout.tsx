@@ -1,4 +1,4 @@
-import { SettingsNav } from "@/components/settings-nav";
+import { SettingsNav } from "@/components/layout/settings-nav";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (

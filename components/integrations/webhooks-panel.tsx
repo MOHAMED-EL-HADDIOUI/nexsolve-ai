@@ -120,6 +120,7 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
               <Button
                 variant="outline"
                 size="icon"
+                aria-label="Copy Webhook Secret"
                 onClick={() => {
                   navigator.clipboard.writeText(newSecret);
                   toast({ title: "Copied to clipboard" });
@@ -134,7 +135,7 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
               className="mt-2"
               onClick={() => setNewSecret(null)}
             >
-              I've saved the secret
+              I have saved the secret
             </Button>
           </CardContent>
         </Card>
@@ -146,9 +147,16 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <label className="text-sm font-medium mb-1 block">Endpoint URL</label>
+            <label htmlFor="webhook-url" className="text-sm font-medium mb-1 block">
+              Endpoint URL
+            </label>
             <Input
-              placeholder="https://your-server.com/webhook"
+              id="webhook-url"
+              name="webhookUrl"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              placeholder="https://your-server.com/webhook…"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />
@@ -174,7 +182,7 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
           </div>
           <Button onClick={handleCreate} disabled={creating} size="sm">
             <Plus className="h-4 w-4 mr-1" />
-            {creating ? "Creating..." : "Add Webhook"}
+            {creating ? "Creating…" : "Add Webhook"}
           </Button>
         </CardContent>
       </Card>
@@ -210,6 +218,7 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-destructive"
+                      aria-label="Delete Webhook"
                       onClick={() => handleDelete(webhook.id)}
                     >
                       <Trash2 className="h-4 w-4" />

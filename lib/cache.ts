@@ -47,7 +47,6 @@ class MemoryCache {
 
 // Singleton — survives hot-reloads in development via module cache
 declare global {
-  // eslint-disable-next-line no-var
   var __memoryCache: MemoryCache | undefined;
 }
 

@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { AiSettingsForm } from "@/components/ai-settings-form";
+import { AiSettingsForm } from "@/components/forms/ai-settings-form";
 import Link from "next/link";
+import { User, CreditCard, ShieldAlert } from "lucide-react";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
@@ -23,7 +24,7 @@ export default async function SettingsPage() {
       where: { id: session.user.id },
       select: {
         customAiProvider: true,
-        customApiKey: true, // Will be masked in the component
+        customApiKey: true,
         customApiUrl: true,
         customApiModel: true,
         customInputCostPerM: true,
@@ -32,7 +33,6 @@ export default async function SettingsPage() {
     }),
   ]);
 
-  // Mask the API key before sending to client
   const maskedUser = user ? {
     ...user,
     customApiKey: user.customApiKey ? "••••••••••••••••" : null,
@@ -42,76 +42,84 @@ export default async function SettingsPage() {
   const status = subscription?.status || "ACTIVE";
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold mb-2">Settings</h1>
-        <p className="text-muted-foreground">Manage your account and subscription</p>
+    <div className="p-5 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground/70">Manage your account and AI configuration</p>
       </div>
 
       {/* Profile Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>Your account information</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <label className="text-sm font-medium">Name</label>
-            <p className="text-muted-foreground">{session.user.name || "Not set"}</p>
+      <Card className="border-border/40 bg-card/50 shadow-sm">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <User className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Profile</CardTitle>
+              <CardDescription>Your account information</CardDescription>
+            </div>
           </div>
-          <div>
-            <label className="text-sm font-medium">Email</label>
-            <p className="text-muted-foreground">{session.user.email}</p>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-3">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-3.5 rounded-lg bg-muted/30 border border-border/20">
+              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">Name</p>
+              <p className="text-sm font-medium">{session.user.name || "Not set"}</p>
+            </div>
+            <div className="p-3.5 rounded-lg bg-muted/30 border border-border/20">
+              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">Email</p>
+              <p className="text-sm font-medium">{session.user.email}</p>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* AI Settings Section */}
+      {/* AI Settings */}
       <AiSettingsForm initialData={maskedUser} />
 
       {/* Subscription Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Subscription</CardTitle>
-          <CardDescription>Manage your subscription plan</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
+      <Card className="border-border/40 bg-card/50 shadow-sm">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <CreditCard className="h-4 w-4 text-primary" />
+            </div>
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-lg font-semibold">{tier} Plan</span>
-                <Badge variant={status === "ACTIVE" ? "default" : "secondary"}>{status}</Badge>
+              <CardTitle className="text-base">Subscription</CardTitle>
+              <CardDescription>Manage your subscription plan</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-lg bg-muted/30 border border-border/20">
+            <div>
+              <div className="flex items-center gap-2.5 mb-1">
+                <span className="text-lg font-bold">{tier} Plan</span>
+                <Badge variant={status === "ACTIVE" ? "default" : "secondary"} className="text-[10px]">{status}</Badge>
               </div>
-              {tier === "FREE" && (
-                <p className="text-sm text-muted-foreground">3 problems per month</p>
-              )}
-              {tier === "PRO" && (
-                <p className="text-sm text-muted-foreground">$19/month - Unlimited problems</p>
-              )}
-              {tier === "ENTERPRISE" && (
-                <p className="text-sm text-muted-foreground">
-                  $99/month - Team features included
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground/70">
+                {tier === "FREE" && "3 problems per month"}
+                {tier === "PRO" && "$19/month - Unlimited problems"}
+                {tier === "ENTERPRISE" && "$99/month - Team features included"}
+              </p>
             </div>
             <div className="flex gap-2">
               {tier === "FREE" && (
                 <Link href="/pricing">
-                  <Button>Upgrade Plan</Button>
+                  <Button size="sm">Upgrade Plan</Button>
                 </Link>
               )}
               {(tier === "PRO" || tier === "ENTERPRISE") && subscription?.stripeCustomerId && (
                 <form action="/api/stripe/portal" method="POST">
-                  <Button type="submit" variant="outline">
-                    Manage Subscription
-                  </Button>
+                  <Button type="submit" variant="outline" size="sm">Manage Subscription</Button>
                 </form>
               )}
             </div>
           </div>
 
           {subscription?.currentPeriodEnd && (
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground/70 px-3.5">
               {subscription.cancelAtPeriodEnd ? (
                 <p>Your subscription will end on {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
               ) : (
@@ -122,42 +130,24 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Usage Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Usage</CardTitle>
-          <CardDescription>Your current usage statistics</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+      {/* Danger Zone */}
+      <Card className="border-destructive/30 bg-card/50 shadow-sm">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-destructive/10">
+              <ShieldAlert className="h-4 w-4 text-destructive" />
+            </div>
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Problems this month</span>
-                <span className="text-sm text-muted-foreground">
-                  {tier === "FREE" ? "X / 3" : "Unlimited"}
-                </span>
-              </div>
-              {tier === "FREE" && (
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div className="bg-primary h-2 rounded-full" style={{ width: "33%" }} />
-                </div>
-              )}
+              <CardTitle className="text-base text-destructive">Danger Zone</CardTitle>
+              <CardDescription>Irreversible actions</CardDescription>
             </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Danger Zone */}
-      <Card className="border-destructive">
-        <CardHeader>
-          <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Irreversible actions</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button variant="destructive" disabled>
+        <CardContent className="pt-3">
+          <Button variant="destructive" disabled size="sm">
             Delete Account
           </Button>
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="text-xs text-muted-foreground/60 mt-2">
             Contact support to delete your account
           </p>
         </CardContent>

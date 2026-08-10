@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Brain, Loader2, ArrowRight, Sparkles } from "lucide-react";
+import { Brain, Loader2, ArrowRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function SignInPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -23,6 +24,7 @@ export default function SignInPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(null);
 
     try {
       const result = await signIn("credentials", {
@@ -32,19 +34,23 @@ export default function SignInPage() {
       });
 
       if (result?.error) {
+        const msg = "Invalid email or password. Please try again.";
+        setError(msg);
         toast({
           title: "Sign in failed",
-          description: "Invalid email address or password configuration",
+          description: msg,
           variant: "destructive",
         });
       } else {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
+      const msg = "Something went wrong. Please check your connection and try again.";
+      setError(msg);
       toast({
         title: "System Error",
-        description: "Something went wrong. Please check connection and try again.",
+        description: msg,
         variant: "destructive",
       });
     } finally {
@@ -86,7 +92,7 @@ export default function SignInPage() {
 
         <Card className="bg-card/60 backdrop-blur-sm border border-border/40 overflow-hidden shadow-xl rounded-2xl relative">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-primary to-emerald-500" />
-          
+
           <CardHeader className="pt-8 pb-4 text-center">
             <CardTitle className="text-2xl font-bold font-mono">Welcome Back</CardTitle>
             <CardDescription className="text-xs">
@@ -128,14 +134,30 @@ export default function SignInPage() {
                 <span className="w-full border-t border-border/40" />
               </div>
               <div className="relative flex justify-center text-[10px] font-bold tracking-wider uppercase font-mono">
-                <span className="bg-card/90 px-3.5 text-muted-foreground/60 rounded">Or write email</span>
+                <span className="bg-card/90 px-3.5 text-muted-foreground/60 rounded">
+                  Or write email
+                </span>
               </div>
             </div>
 
             {/* Credentials Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {error && (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="p-3 rounded-lg bg-destructive/10 border border-destructive/20"
+                >
+                  <p className="text-sm text-destructive font-medium">{error}</p>
+                </div>
+              )}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">Email Address</Label>
+                <Label
+                  htmlFor="email"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono"
+                >
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -144,17 +166,19 @@ export default function SignInPage() {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
                   disabled={isLoading}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "signin-error" : undefined}
                   className="h-11 rounded-lg border-border/60 focus:border-primary focus:ring-primary/20 transition-all"
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">Password</Label>
-                  <Link href="/auth/forgot" className="text-xs text-primary hover:underline font-semibold">
-                    Forgot?
-                  </Link>
-                </div>
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono"
+                >
+                  Password
+                </Label>
                 <Input
                   id="password"
                   type="password"
@@ -163,6 +187,7 @@ export default function SignInPage() {
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
                   disabled={isLoading}
+                  aria-invalid={!!error}
                   className="h-11 rounded-lg border-border/60 focus:border-primary focus:ring-primary/20 transition-all"
                 />
               </div>
@@ -171,9 +196,13 @@ export default function SignInPage() {
                 type="submit"
                 className="w-full h-11 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold shadow-md hover:shadow-lg shadow-indigo-500/10 cursor-pointer transition-all duration-300"
                 disabled={isLoading}
+                aria-busy={isLoading}
               >
                 {isLoading ? (
-                  <Loader2 className="h-4.5 w-4.5 animate-spin mx-auto" />
+                  <Loader2
+                    className="h-4.5 w-4.5 animate-spin mx-auto"
+                    aria-label="Signing in..."
+                  />
                 ) : (
                   <span className="flex items-center justify-center gap-1.5">
                     Sign In
@@ -187,7 +216,10 @@ export default function SignInPage() {
 
             <p className="text-center text-xs text-muted-foreground font-medium">
               Don&apos;t have an account?{" "}
-              <Link href="/auth/signup" className="text-primary hover:underline font-semibold cursor-pointer">
+              <Link
+                href="/auth/signup"
+                className="text-primary hover:underline font-semibold cursor-pointer"
+              >
                 Create free account
               </Link>
             </p>

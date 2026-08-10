@@ -45,6 +45,23 @@ export async function getUserAIConfig(userId: string): Promise<UserAIConfig | un
   };
 }
 
+// ---------------------------------------------------------------------------
+// Centralized default model names — single source of truth.
+// Override via environment variables: ANTHROPIC_MODEL, OPENAI_MODEL, GOOGLE_MODEL.
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_MODELS = {
+  anthropic: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-20250514",
+  openai: process.env.OPENAI_MODEL || "gpt-4o",
+  google: process.env.GOOGLE_MODEL || "gemini-2.5-flash",
+} as const;
+
+export type DefaultModelProvider = keyof typeof DEFAULT_MODELS;
+
+export function getDefaultModel(provider: string): string {
+  return (DEFAULT_MODELS as Record<string, string>)[provider] || "claude-sonnet-4-20250514";
+}
+
 export function hasConfiguredApiKey(secret: string | null | undefined): boolean {
   return Boolean(secret);
 }

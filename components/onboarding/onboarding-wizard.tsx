@@ -72,7 +72,9 @@ export function OnboardingWizard({ firstStepVariant }: OnboardingWizardProps) {
         {
           id: 1,
           title: showCustomForm ? "Create custom problem" : "Choose a starter template",
-          subtitle: showCustomForm ? "Describe your problem manually" : "Pick a starter or write custom",
+          subtitle: showCustomForm
+            ? "Describe your problem manually"
+            : "Pick a starter or write custom",
         },
         {
           id: 2,
@@ -161,7 +163,10 @@ export function OnboardingWizard({ firstStepVariant }: OnboardingWizardProps) {
       if (showCustomForm) {
         await createCustomProblem();
       } else {
-        toast({ title: "Please choose a template or click 'Write custom'", variant: "destructive" });
+        toast({
+          title: "Please choose a template or click 'Write custom'",
+          variant: "destructive",
+        });
       }
       return;
     }
@@ -197,6 +202,14 @@ export function OnboardingWizard({ firstStepVariant }: OnboardingWizardProps) {
   };
 
   const handleFinish = async () => {
+    // Save role selection if one was chosen
+    if (role) {
+      await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role }),
+      }).catch(() => {});
+    }
     await fetch("/api/user/onboarded", { method: "POST" }).catch(() => {});
     // Refresh JWT so the onboarded flag is updated before dashboard redirect
     await updateSession();
@@ -210,7 +223,9 @@ export function OnboardingWizard({ firstStepVariant }: OnboardingWizardProps) {
       {/* Progress bar */}
       <div className="w-full max-w-md mb-8">
         <div className="flex justify-between text-xs text-muted-foreground mb-2">
-          <span>Step {step} of {TOTAL_STEPS}</span>
+          <span>
+            Step {step} of {TOTAL_STEPS}
+          </span>
           <span>{Math.round((step / TOTAL_STEPS) * 100)}% complete</span>
         </div>
         <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -364,11 +379,23 @@ export function OnboardingWizard({ firstStepVariant }: OnboardingWizardProps) {
           )}
 
           <div className="mt-8 flex gap-3">
+            {step > 1 && step < TOTAL_STEPS && (
+              <Button variant="outline" onClick={() => setStep((s) => s - 1)}>
+                Back
+              </Button>
+            )}
             {step < TOTAL_STEPS && (!isTemplatesFirst || step !== 1 || showCustomForm) && (
               <Button className="flex-1" onClick={handleNext} disabled={creating}>
-                {creating ? "Creating..." : (
+                {creating ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Creating...
+                  </span>
+                ) : (
                   <>
-                    {(!isTemplatesFirst && step === 1) || (isTemplatesFirst && step === 2) ? "Continue" : "Create & Continue"}
+                    {(!isTemplatesFirst && step === 1) || (isTemplatesFirst && step === 2)
+                      ? "Continue"
+                      : "Create & Continue"}
                     <ChevronRight className="ml-1 h-4 w-4" />
                   </>
                 )}

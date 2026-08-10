@@ -328,6 +328,7 @@ model Notification {
 
   @@index([userId])
   @@index([read])
+  @@index([userId, read])
   @@map("notifications")
 }
 
@@ -398,8 +399,7 @@ model AiUsageLog {
 
   user User @relation("UserAiUsageLogs", fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
-  @@index([createdAt])
+  @@index([userId, createdAt])
   @@map("ai_usage_logs")
 }
 
@@ -637,4 +637,12 @@ model OAuthState {
   @@id([userId, provider])
   @@index([expiresAt])
   @@map("oauth_states")
+}
+
+// Stripe webhook event idempotency tracking
+model StripeEvent {
+  eventId     String   @id
+  processedAt DateTime @default(now())
+
+  @@map("stripe_events")
 }

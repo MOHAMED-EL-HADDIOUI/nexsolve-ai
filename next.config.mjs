@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.posthog.com",
+  `script-src 'self' 'unsafe-inline' ${isDevelopment ? "'unsafe-eval'" : ""} https://js.stripe.com https://*.posthog.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.googleusercontent.com https://public.blob.vercel-storage.com",
   "font-src 'self'",
@@ -33,6 +35,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  output: "standalone",
   turbopack: {
     root: process.cwd(),
   },

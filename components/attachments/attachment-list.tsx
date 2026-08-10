@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
@@ -25,20 +26,20 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
-interface User {
+interface AttachmentUser {
   id: string;
   name: string | null;
   email: string | null;
   image: string | null;
 }
 
-interface Attachment {
+interface AttachmentView {
   id: string;
   filename: string;
   url: string;
   size: number;
   mimeType: string;
-  uploadedBy: User;
+  uploadedBy: AttachmentUser;
   createdAt: string;
 }
 
@@ -55,27 +56,12 @@ export function AttachmentList({
 }: AttachmentListProps) {
   const { data: session } = useSession();
   const { toast } = useToast();
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    fetchAttachments();
-
-    // Listen for upload events to refresh the list
-    const handleRefresh = () => {
-      fetchAttachments();
-    };
-
-    window.addEventListener("attachments-updated", handleRefresh);
-
-    return () => {
-      window.removeEventListener("attachments-updated", handleRefresh);
-    };
-  }, [problemId, nodeId]);
-
-  const fetchAttachments = async () => {
+  const fetchAttachments = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       params.append("problemId", problemId);
@@ -88,7 +74,7 @@ export function AttachmentList({
 
       const data = await response.json();
       setAttachments(data.attachments || []);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to load attachments",
@@ -97,7 +83,21 @@ export function AttachmentList({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [problemId, nodeId, toast]);
+
+  useEffect(() => {
+    fetchAttachments();
+
+    const handleRefresh = () => {
+      fetchAttachments();
+    };
+
+    window.addEventListener("attachments-updated", handleRefresh);
+
+    return () => {
+      window.removeEventListener("attachments-updated", handleRefresh);
+    };
+  }, [fetchAttachments]);
 
   const handleDelete = async (id: string) => {
     setIsDeleting(true);
@@ -122,10 +122,10 @@ export function AttachmentList({
       if (onDelete) {
         onDelete();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message || "Failed to delete attachment",
+        description: error instanceof Error ? error.message : "Failed to delete attachment",
         variant: "destructive",
       });
     } finally {
@@ -150,7 +150,7 @@ export function AttachmentList({
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
   };
 
-  const canDelete = (attachment: Attachment): boolean => {
+  const canDelete = (attachment: AttachmentView): boolean => {
     return attachment.uploadedBy.id === session?.user?.id;
   };
 
@@ -252,11 +252,13 @@ export function AttachmentList({
 
               {/* Image preview for image files */}
               {isImage(attachment.mimeType) && (
-                <div className="mt-2">
-                  <img
+                <div className="relative mt-2 h-48">
+                  <Image
                     src={attachment.url}
                     alt={attachment.filename}
-                    className="max-w-full h-auto max-h-48 rounded border"
+                    fill
+                    className="object-contain rounded border"
+                    sizes="(max-width: 768px) 100vw, 384px"
                   />
                 </div>
               )}

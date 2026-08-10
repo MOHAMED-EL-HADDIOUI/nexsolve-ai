@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST, GET } from "@/app/api/comments/route";
 import { prisma } from "@/lib/prisma";
@@ -44,11 +44,11 @@ describe("POST /api/comments", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (getServerSession as any).mockResolvedValue(mockSession);
+    (getServerSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockSession);
   });
 
   it("should return 401 if user is not authenticated", async () => {
-    (getServerSession as any).mockResolvedValue(null);
+    (getServerSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
     const req = new NextRequest("http://localhost:3000/api/comments", {
       method: "POST",
@@ -99,7 +99,7 @@ describe("POST /api/comments", () => {
   });
 
   it("should return 404 if problem not found or access denied", async () => {
-    (prisma.problem.findFirst as any).mockResolvedValue(null);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
     const req = new NextRequest("http://localhost:3000/api/comments", {
       method: "POST",
@@ -133,9 +133,9 @@ describe("POST /api/comments", () => {
       },
     };
 
-    (prisma.problem.findFirst as any).mockResolvedValue(mockProblem);
-    (prisma.comment.create as any).mockResolvedValue(mockComment);
-    (prisma.user.findMany as any).mockResolvedValue([]);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
+    (prisma.comment.create as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComment);
+    (prisma.user.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 
     const req = new NextRequest("http://localhost:3000/api/comments", {
       method: "POST",
@@ -174,10 +174,10 @@ describe("POST /api/comments", () => {
       name: "john",
     };
 
-    (prisma.problem.findFirst as any).mockResolvedValue(mockProblem);
-    (prisma.comment.create as any).mockResolvedValue(mockComment);
-    (prisma.user.findMany as any).mockResolvedValue([mockMentionedUser]);
-    (prisma.user.findUnique as any).mockResolvedValue({ name: "Test User" });
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
+    (prisma.comment.create as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComment);
+    (prisma.user.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue([mockMentionedUser]);
+    (prisma.user.findUnique as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({ name: "Test User" });
 
     const req = new NextRequest("http://localhost:3000/api/comments", {
       method: "POST",
@@ -206,11 +206,11 @@ describe("GET /api/comments", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (getServerSession as any).mockResolvedValue(mockSession);
+    (getServerSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockSession);
   });
 
   it("should return 401 if user is not authenticated", async () => {
-    (getServerSession as any).mockResolvedValue(null);
+    (getServerSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
     const req = new NextRequest(
       "http://localhost:3000/api/comments?problemId=problem-123"
@@ -253,9 +253,9 @@ describe("GET /api/comments", () => {
       },
     ];
 
-    (prisma.problem.findFirst as any).mockResolvedValue(mockProblem);
-    (prisma.comment.findMany as any).mockResolvedValue(mockComments);
-    (prisma.comment.count as any).mockResolvedValue(1);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
+    (prisma.comment.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComments);
+    (prisma.comment.count as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(1);
 
     const req = new NextRequest(
       "http://localhost:3000/api/comments?problemId=problem-123"

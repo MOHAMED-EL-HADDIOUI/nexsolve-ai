@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { randomBytes } from "crypto";
+import { randomBytes, timingSafeEqual } from "crypto";
 
 const STATE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -46,7 +46,9 @@ export async function verifyOAuthState(
     const storedNonce = result[0].nonce;
 
     // Constant-time comparison to prevent timing attacks
-    if (storedNonce !== nonce) {
+    const storedBuf = Buffer.from(storedNonce, "hex");
+    const nonceBuf = Buffer.from(nonce, "hex");
+    if (storedBuf.length !== nonceBuf.length || !timingSafeEqual(storedBuf, nonceBuf)) {
       return { valid: false };
     }
 

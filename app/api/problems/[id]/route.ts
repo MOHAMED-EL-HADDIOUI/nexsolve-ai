@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canUserAccessProblem, hasTeamPermission } from "@/lib/permissions";
+import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -72,8 +74,17 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { title, description, status, treeData } = body;
+    const patchSchema = z.object({
+      title: z.string().min(1).max(300).optional(),
+      description: z.string().min(1).max(10_000).optional(),
+      status: z.enum(["DRAFT", "IN_PROGRESS", "SOLVED", "ARCHIVED"]).optional(),
+      treeData: z.record(z.unknown()).optional(),
+    });
+
+    const parsed = patchSchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
 
     const problem = await prisma.problem.findUnique({
       where: { id },
@@ -92,13 +103,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
     }
 
+    const { title, description, status, treeData } = parsed.data;
     const updated = await prisma.problem.update({
       where: { id },
       data: {
-        ...(title && { title }),
-        ...(description && { description }),
-        ...(status && { status }),
-        ...(treeData && { treeData }),
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(status !== undefined && { status }),
+        ...(treeData !== undefined && { treeData: treeData as Prisma.InputJsonValue }),
       },
     });
 

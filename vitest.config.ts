@@ -3,6 +3,7 @@ import path from "path";
 
 export default defineConfig({
   test: {
+    cache: false,
     environment: "node",
     globals: true,
     include: ["__tests__/**/*.test.ts", "__tests__/**/*.test.tsx"],

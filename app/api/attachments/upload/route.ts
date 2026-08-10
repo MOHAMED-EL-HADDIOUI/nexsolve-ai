@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { put } from "@vercel/blob";
-import { z } from "zod";
 
 // Allowed file types
 const ALLOWED_TYPES = [

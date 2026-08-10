@@ -3,9 +3,12 @@ import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { decomposeProblemWithUsage } from "@/lib/claude";
 import { chargeAi, chargeErrorResponse } from "@/lib/billing-guard";
 import { logAiUsage } from "@/lib/ai-usage-logger";
+import { canUserCreateProblem } from "@/lib/permissions";
+import { handleApiError } from "@/lib/api-error";
 
 const createSchema = z.object({
   title: z.string().min(1).max(300),
@@ -26,37 +29,19 @@ export async function POST(req: NextRequest) {
     }
     const { title, description } = parsed.data;
 
-    // Check subscription limits
-    const subscription = await prisma.subscription.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    const tier = subscription?.tier || "FREE";
-
-    if (tier === "FREE") {
-      const currentMonth = new Date();
-      currentMonth.setDate(1);
-      currentMonth.setHours(0, 0, 0, 0);
-
-      const problemCount = await prisma.problem.count({
-        where: {
-          userId: session.user.id,
-          createdAt: {
-            gte: currentMonth,
-          },
-        },
-      });
-
-      if (problemCount >= 3) {
-        return NextResponse.json(
-          { error: "Free tier limit reached. Upgrade to Pro for unlimited problems." },
-          { status: 403 }
-        );
-      }
+    // Check subscription limits using shared permission helper
+    const limit = await canUserCreateProblem(session.user.id);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: limit.reason }, { status: 403 });
     }
 
     // AI charge (credits for FREE, budget gate for PRO, bypass for ENTERPRISE)
-    const charge = await chargeAi({ userId: session.user.id, operation: "decompose" });
+    const requestId = `decompose-${session.user.id}-${Date.now()}`;
+    const charge = await chargeAi({
+      userId: session.user.id,
+      operation: "decompose",
+      externalId: requestId,
+    });
     if (!charge.ok) {
       const err = chargeErrorResponse(charge);
       return NextResponse.json(err.body, { status: err.status });
@@ -81,22 +66,22 @@ export async function POST(req: NextRequest) {
       customApiModel: user?.customApiModel,
     });
 
-    // Log AI usage
-    await logAiUsage({
+    // Log AI usage (fire-and-forget to prevent blocking on DB errors)
+    logAiUsage({
       userId: session.user.id,
       model: result.usage.model,
       provider: result.usage.provider,
       inputTokens: result.usage.inputTokens,
       outputTokens: result.usage.outputTokens,
       operation: "decompose",
-    });
+    }).catch(() => {});
 
     // Create problem in database
     const problem = await prisma.problem.create({
       data: {
         title,
         description,
-        treeData: result.tree as any,
+        treeData: result.tree as unknown as Prisma.InputJsonValue,
         userId: session.user.id,
         status: "DRAFT",
       },
@@ -104,8 +89,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(problem);
   } catch (error) {
-    console.error("Error creating problem:", error);
-    return NextResponse.json({ error: "Failed to create problem" }, { status: 500 });
+    return handleApiError(error, "POST /api/problems");
   }
 }
 
@@ -124,7 +108,13 @@ export async function GET(req: NextRequest) {
 
     const where: Record<string, unknown> = { userId: session.user.id };
     if (status) where.status = status;
-    if (cursor) where.updatedAt = { lt: new Date(cursor) };
+    if (cursor) {
+      const cursorDate = new Date(cursor);
+      if (isNaN(cursorDate.getTime())) {
+        return NextResponse.json({ error: "Invalid cursor" }, { status: 400 });
+      }
+      where.updatedAt = { lt: cursorDate };
+    }
 
     const problems = await prisma.problem.findMany({
       where,
@@ -146,7 +136,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ problems: items, nextCursor, hasMore });
   } catch (error) {
-    console.error("Error fetching problems:", error);
-    return NextResponse.json({ error: "Failed to fetch problems" }, { status: 500 });
+    return handleApiError(error, "GET /api/problems");
   }
 }

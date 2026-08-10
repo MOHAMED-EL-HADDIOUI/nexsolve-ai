@@ -3,7 +3,21 @@ import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { grantCredits } from "@/lib/credits";
+import { cache } from "@/lib/cache";
+import { logger } from "@/lib/logger";
 import Stripe from "stripe";
+
+async function isEventProcessed(eventId: string): Promise<boolean> {
+  try {
+    await prisma.stripeEvent.create({
+      data: { eventId },
+    });
+    return false; // First time seeing this event
+  } catch {
+    // Unique constraint violation — already processed by another instance
+    return true;
+  }
+}
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -19,8 +33,13 @@ export async function POST(req: NextRequest) {
   try {
     event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
   } catch (error) {
-    console.error("Webhook signature verification failed:", error);
+    logger.error("Webhook signature verification failed", { error: String(error) });
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  // Idempotency: skip already-processed events via DB-backed unique constraint
+  if (await isEventProcessed(event.id)) {
+    return NextResponse.json({ received: true, duplicate: true });
   }
 
   try {
@@ -54,9 +73,7 @@ export async function POST(req: NextRequest) {
           break;
         }
 
-        const subscription = await stripe.subscriptions.retrieve(
-          session.subscription as string
-        );
+        const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
 
         const isPro = subscription.items.data[0].price.id === process.env.STRIPE_PRICE_ID_PRO;
         const tier: "PRO" | "ENTERPRISE" = isPro ? "PRO" : "ENTERPRISE";
@@ -88,26 +105,54 @@ export async function POST(req: NextRequest) {
             },
           });
         }
+
+        // Invalidate cached tier so the change takes effect immediately
+        cache.delete(`sub-tier:${userId}`);
         break;
       }
 
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
 
+        // Map Stripe statuses to our enum
+        const statusMap: Record<string, "ACTIVE" | "CANCELED" | "PAST_DUE" | "TRIALING"> = {
+          active: "ACTIVE",
+          canceled: "CANCELED",
+          past_due: "PAST_DUE",
+          trialing: "TRIALING",
+          incomplete: "CANCELED",
+          incomplete_expired: "CANCELED",
+          unpaid: "CANCELED",
+          paused: "CANCELED",
+        };
+
+        const sub = await prisma.subscription.findFirst({
+          where: { stripeSubscriptionId: subscription.id },
+          select: { userId: true },
+        });
+
         await prisma.subscription.updateMany({
           where: { stripeSubscriptionId: subscription.id },
           data: {
-            status: subscription.status === "active" ? "ACTIVE" : "CANCELED",
+            status: statusMap[subscription.status] ?? "CANCELED",
             currentPeriodStart: new Date(subscription.current_period_start * 1000),
             currentPeriodEnd: new Date(subscription.current_period_end * 1000),
             cancelAtPeriodEnd: subscription.cancel_at_period_end,
           },
         });
+
+        // Invalidate cached tier
+        if (sub) cache.delete(`sub-tier:${sub.userId}`);
         break;
       }
 
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
+
+        const sub = await prisma.subscription.findFirst({
+          where: { stripeSubscriptionId: subscription.id },
+          select: { userId: true },
+        });
 
         await prisma.subscription.updateMany({
           where: { stripeSubscriptionId: subscription.id },
@@ -118,6 +163,9 @@ export async function POST(req: NextRequest) {
             stripePriceId: null,
           },
         });
+
+        // Invalidate cached tier
+        if (sub) cache.delete(`sub-tier:${sub.userId}`);
         break;
       }
     }

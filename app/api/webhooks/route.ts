@@ -19,7 +19,7 @@ const createSchema = z.object({
   events: z.array(z.enum(ALL_EVENTS)).min(1),
 });
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

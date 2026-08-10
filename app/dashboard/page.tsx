@@ -1,22 +1,23 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Plus,
   Clock,
   CheckCircle2,
   Archive,
-  TrendingUp,
   MessageSquare,
   Zap,
   ArrowRight,
   FileText,
   LayoutGrid,
   BarChart3,
+  Sparkles,
+  Activity,
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { calculateProgress } from "@/lib/progress";
@@ -24,49 +25,51 @@ import type { ProblemNode } from "@/types";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
-  const userId = session!.user.id;
+  if (!session?.user?.id) {
+    redirect("/auth/signin");
+  }
+  const userId = session.user.id;
 
   const currentMonth = new Date();
   currentMonth.setDate(1);
   currentMonth.setHours(0, 0, 0, 0);
 
-  const [problems, subscription, problemsThisMonth, recentActivity] =
-    await Promise.all([
-      prisma.problem.findMany({
-        where: { userId },
-        orderBy: { updatedAt: "desc" },
-        take: 8,
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          status: true,
-          treeData: true,
-          createdAt: true,
-          updatedAt: true,
-          _count: { select: { solutions: true, comments: true } },
-        },
-      }),
-      prisma.subscription.findFirst({
-        where: { userId },
-        select: { tier: true, status: true },
-      }),
-      prisma.problem.count({
-        where: { userId, createdAt: { gte: currentMonth } },
-      }),
-      prisma.activityLog.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-        select: {
-          id: true,
-          type: true,
-          metadata: true,
-          createdAt: true,
-          problem: { select: { id: true, title: true } },
-        },
-      }),
-    ]);
+  const [problems, subscription, problemsThisMonth, recentActivity] = await Promise.all([
+    prisma.problem.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      take: 8,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        status: true,
+        treeData: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: { select: { solutions: true, comments: true } },
+      },
+    }),
+    prisma.subscription.findFirst({
+      where: { userId },
+      select: { tier: true, status: true },
+    }),
+    prisma.problem.count({
+      where: { userId, createdAt: { gte: currentMonth } },
+    }),
+    prisma.activityLog.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        type: true,
+        metadata: true,
+        createdAt: true,
+        problem: { select: { id: true, title: true } },
+      },
+    }),
+  ]);
 
   const tier = subscription?.tier ?? "FREE";
 
@@ -79,31 +82,33 @@ export default async function DashboardPage() {
 
   const problemsWithProgress = problems.map((p) => {
     try {
-      const progress = calculateProgress(
-        p.treeData as unknown as ProblemNode
-      );
+      const progress = calculateProgress(p.treeData as unknown as ProblemNode);
       return { ...p, progress };
     } catch {
       return { ...p, progress: null };
     }
   });
 
-  const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
+  const STATUS_STYLES: Record<string, { bg: string; text: string; dot: string }> = {
     SOLVED: {
-      bg: "bg-emerald-100 dark:bg-emerald-950/40 border-emerald-500/10",
+      bg: "bg-emerald-100/80 dark:bg-emerald-950/30 border-emerald-500/15",
       text: "text-emerald-700 dark:text-emerald-400",
+      dot: "bg-emerald-500",
     },
     IN_PROGRESS: {
-      bg: "bg-indigo-100 dark:bg-indigo-950/40 border-indigo-500/10",
+      bg: "bg-indigo-100/80 dark:bg-indigo-950/30 border-indigo-500/15",
       text: "text-indigo-700 dark:text-indigo-400",
+      dot: "bg-indigo-500",
     },
     DRAFT: {
-      bg: "bg-slate-100 dark:bg-slate-800/40 border-border/20",
+      bg: "bg-slate-100/80 dark:bg-slate-800/30 border-border/20",
       text: "text-slate-600 dark:text-slate-300",
+      dot: "bg-slate-400",
     },
     ARCHIVED: {
-      bg: "bg-amber-100 dark:bg-amber-950/40 border-amber-500/10",
+      bg: "bg-amber-100/80 dark:bg-amber-950/30 border-amber-500/15",
       text: "text-amber-700 dark:text-amber-400",
+      dot: "bg-amber-500",
     },
   };
 
@@ -146,21 +151,18 @@ export default async function DashboardPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 max-w-7xl mx-auto animate-fade-in">
+    <div className="p-5 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto animate-fade-in">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-mono">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground/70 mt-1">
             Welcome back, {session?.user?.name?.split(" ")[0] ?? "there"}!
           </p>
         </div>
         <Link href="/dashboard/new">
-          <Button
-            size="lg"
-            className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-md hover:shadow-lg shadow-primary/10 transition-all cursor-pointer h-11"
-          >
-            <Plus className="mr-2 h-4 w-4" />
+          <Button className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-md hover:shadow-lg shadow-indigo-500/10 transition-all cursor-pointer h-10 px-5 text-sm gap-1.5">
+            <Plus className="h-4 w-4" />
             New Problem
           </Button>
         </Link>
@@ -168,32 +170,32 @@ export default async function DashboardPage() {
 
       {/* ── Free tier usage banner ── */}
       {tier === "FREE" && (
-        <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 p-6 shadow-sm">
-          {/* visual backing blob */}
+        <div className="relative overflow-hidden rounded-xl border border-primary/15 bg-gradient-to-r from-primary/[0.04] via-primary/[0.08] to-primary/[0.04] p-5 shadow-sm">
           <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/5 to-transparent pointer-events-none" />
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 relative z-10">
-            <div className="space-y-1">
-              <p className="font-bold text-sm flex items-center gap-2 font-mono">
-                <Zap className="h-4.5 w-4.5 text-primary animate-pulse" />
-                Free Tier Usage
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+            <div className="space-y-2">
+              <p className="font-semibold text-sm flex items-center gap-2">
+                <Zap className="h-4 w-4 text-primary" />
+                Free Tier — {problemsThisMonth} of 3 problems used
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5 font-medium">
-                {problemsThisMonth} of 3 problems used this month
-              </p>
-              <div className="mt-2 h-2 w-56 rounded-full bg-muted/60 dark:bg-muted/30 overflow-hidden border border-border/20">
+              <div
+                className="h-2 w-48 sm:w-56 rounded-full bg-muted/50 border border-border/20 overflow-hidden"
+                role="progressbar"
+                aria-valuenow={problemsThisMonth}
+                aria-valuemin={0}
+                aria-valuemax={3}
+                aria-label={`Free tier usage: ${problemsThisMonth} of 3 problems`}
+              >
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
-                  style={{
-                    width: `${Math.min((problemsThisMonth / 3) * 100, 100)}%`,
-                  }}
+                  style={{ width: `${Math.min((problemsThisMonth / 3) * 100, 100)}%` }}
                 />
               </div>
             </div>
             <Link href="/pricing">
               <Button
                 size="sm"
-                className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-md hover:shadow-lg shadow-primary/10 transition-all cursor-pointer"
+                className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-md hover:shadow-lg cursor-pointer h-9 text-xs font-semibold"
               >
                 <Zap className="h-3.5 w-3.5 mr-1.5" />
                 Upgrade to Pro
@@ -204,63 +206,60 @@ export default async function DashboardPage() {
       )}
 
       {/* ── Stats Section ── */}
-      <div className="grid gap-5 grid-cols-2 md:grid-cols-4 stagger-children">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-4 stagger-children">
         {STAT_CARDS.map(({ label, value, icon: Icon, gradient, bgGlow }) => (
           <Card
             key={label}
-            className="relative overflow-hidden border border-border/40 bg-card/60 backdrop-blur-sm hover:border-primary/25 hover:shadow-md transition-all duration-300 cursor-pointer group"
+            className="relative overflow-hidden border border-border/40 bg-card/50 hover:shadow-sm transition-all duration-200"
           >
-            <CardContent className="pt-6 pb-6">
+            <CardContent className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider font-mono">
+                  <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">
                     {label}
                   </p>
-                  <p className="text-3.5xl font-extrabold mt-1.5 tracking-tight font-mono">
-                    {value}
-                  </p>
+                  <p className="text-3xl font-extrabold mt-1 tracking-tight">{value}</p>
                 </div>
                 <div
-                  className={`p-3 rounded-xl bg-gradient-to-br ${gradient} text-white shadow-md shadow-primary/5 transform group-hover:scale-105 transition-all duration-300`}
+                  className={`p-3 rounded-xl bg-gradient-to-br ${gradient} text-white shadow-sm shrink-0`}
                 >
                   <Icon className="h-5 w-5" />
                 </div>
               </div>
-              {/* Soft visual glow backing */}
               <div
-                className={`absolute -bottom-6 -right-6 w-24 h-24 ${bgGlow} rounded-full blur-2xl group-hover:scale-125 transition-all duration-500`}
+                className={`absolute -bottom-6 -right-6 w-20 h-20 ${bgGlow} rounded-full blur-2xl pointer-events-none`}
               />
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* ── Recent Problems list — 2/3 ── */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-lg font-mono">Recent Problem Workspaces</h2>
+            <h2 className="font-bold text-base tracking-tight">Recent Problems</h2>
             {problems.length > 5 && (
               <Link
                 href="/dashboard/problems"
                 className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 group cursor-pointer"
               >
-                View all problems
+                View all
                 <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             )}
           </div>
 
           {problems.length === 0 ? (
-            <Card className="border-dashed border-2 border-border/50 bg-card/20 py-16 text-center">
+            <Card className="border-dashed border-2 border-border/40 bg-card/10 py-14 text-center">
               <CardContent className="flex flex-col items-center gap-4">
-                <div className="p-4 rounded-2xl bg-muted border border-border/20">
-                  <Archive className="h-8 w-8 text-muted-foreground" />
+                <div className="p-3.5 rounded-2xl bg-muted/50 border border-border/20">
+                  <Archive className="h-7 w-7 text-muted-foreground/60" />
                 </div>
                 <div className="space-y-1">
-                  <p className="font-bold text-sm">No active problem tree workspaces</p>
-                  <p className="text-xs text-muted-foreground">
-                    Define and break down your first operational challenge to get started.
+                  <p className="font-semibold text-sm">No problems yet</p>
+                  <p className="text-xs text-muted-foreground/70 max-w-xs mx-auto">
+                    Define and break down your first challenge to get started.
                   </p>
                 </div>
                 <Link href="/dashboard/new">
@@ -272,7 +271,7 @@ export default async function DashboardPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4.5 stagger-children">
+            <div className="space-y-3.5 stagger-children">
               {problemsWithProgress.map((problem) => {
                 const style = STATUS_STYLES[problem.status] ?? STATUS_STYLES.DRAFT;
                 return (
@@ -281,68 +280,69 @@ export default async function DashboardPage() {
                     href={`/dashboard/problems/${problem.id}`}
                     className="block cursor-pointer group"
                   >
-                    <Card className="bg-card/60 backdrop-blur-sm border border-border/40 hover:border-primary/25 hover:shadow-md transition-all duration-300 relative overflow-hidden">
-                      {/* Left color bar decorator */}
-                      <div className="absolute left-0 inset-y-0 w-1 bg-border group-hover:bg-primary transition-colors" />
-
-                      <CardContent className="pt-5.5 pb-5.5 pl-6.5 pr-5.5">
+                    <Card className="bg-card/50 border border-border/40 hover:border-primary/20 hover:shadow-sm transition-all duration-200 relative overflow-hidden press-lift">
+                      <div className="absolute left-0 inset-y-0 w-0.5 bg-border/60 group-hover:bg-primary/60 transition-colors rounded-r" />
+                      <CardContent className="p-4.5 sm:p-5 pl-5 sm:pl-5.5">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                              <h3 className="font-bold text-sm truncate group-hover:text-primary transition-colors font-mono">
+                              <h3 className="font-semibold text-sm truncate group-hover:text-primary transition-colors">
                                 {problem.title}
                               </h3>
                               <span
-                                className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border ${style.bg} ${style.text}`}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${style.bg} ${style.text}`}
                               >
+                                <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
                                 {problem.status.replace("_", " ")}
                               </span>
                             </div>
-                            <p className="text-xs text-muted-foreground truncate mt-1.5 leading-relaxed">
+                            <p className="text-xs text-muted-foreground/70 truncate mt-1 leading-relaxed">
                               {problem.description}
                             </p>
 
-                            {/* Node Progress section */}
-                            {problem.progress &&
-                              problem.progress.total > 0 && (
-                                <div className="mt-4">
-                                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
-                                    <span className="font-mono">
-                                      {problem.progress.completed}/
-                                      {problem.progress.total} subnodes
-                                    </span>
-                                    <span className="font-bold text-foreground/80 font-mono">
-                                      {problem.progress.percentage}%
-                                    </span>
-                                  </div>
-                                  <div className="h-1.5 w-full rounded-full bg-muted/60 dark:bg-muted/30 overflow-hidden border border-border/20">
-                                    <div
-                                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
-                                      style={{
-                                        width: `${problem.progress.percentage}%`,
-                                      }}
-                                    />
-                                  </div>
+                            {problem.progress && problem.progress.total > 0 && (
+                              <div className="mt-3.5">
+                                <div className="flex items-center justify-between text-xs text-muted-foreground/60 mb-1">
+                                  <span className="font-mono text-[11px]">
+                                    {problem.progress.completed}/{problem.progress.total} nodes
+                                  </span>
+                                  <span className="font-semibold text-[11px]">
+                                    {problem.progress.percentage}%
+                                  </span>
                                 </div>
-                              )}
+                                <div
+                                  className="h-1.5 w-full rounded-full bg-muted/40 border border-border/10 overflow-hidden"
+                                  role="progressbar"
+                                  aria-valuenow={problem.progress.percentage}
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                  aria-label={`${problem.progress.percentage}% complete`}
+                                >
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
+                                    style={{ width: `${problem.progress.percentage}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
 
-                            <div className="flex items-center gap-4.5 mt-4 text-xs font-semibold text-muted-foreground/60 font-mono">
-                              <span>{formatDate(problem.updatedAt)}</span>
+                            <div className="flex items-center gap-4 mt-3 text-[11px] font-medium text-muted-foreground/50">
+                              <span className="font-mono">{formatDate(problem.updatedAt)}</span>
                               {problem._count.solutions > 0 && (
-                                <span className="flex items-center gap-1 text-emerald-500">
-                                  <Zap className="h-3 w-3 shrink-0" />
-                                  {problem._count.solutions} solutions
+                                <span className="flex items-center gap-1 text-emerald-500/80">
+                                  <Zap className="h-3 w-3" />
+                                  {problem._count.solutions}
                                 </span>
                               )}
                               {problem._count.comments > 0 && (
                                 <span className="flex items-center gap-1">
-                                  <MessageSquare className="h-3 w-3 shrink-0" />
-                                  {problem._count.comments} annotations
+                                  <MessageSquare className="h-3 w-3" />
+                                  {problem._count.comments}
                                 </span>
                               )}
                             </div>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                          <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 group-hover:translate-x-0.5 transition-all shrink-0 mt-1.5" />
                         </div>
                       </CardContent>
                     </Card>
@@ -353,21 +353,19 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        {/* ── Sidebar Column — 1/3 ── */}
-        <div className="space-y-6">
-          {/* Recent Activity Log */}
-          <Card className="bg-card/60 backdrop-blur-sm border border-border/40 shadow-sm relative overflow-hidden">
-            <CardHeader className="pb-3 pt-6 border-b border-border/40">
-              <CardTitle className="text-sm font-bold font-mono flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary animate-pulse" />
-                Workspace Activity Log
+        {/* ── Sidebar — 1/3 ── */}
+        <div className="space-y-5">
+          {/* Activity */}
+          <Card className="bg-card/50 border border-border/40 shadow-sm">
+            <CardHeader className="pb-3 pt-5 border-b border-border/30">
+              <CardTitle className="text-sm font-bold tracking-tight flex items-center gap-2">
+                <Activity className="h-4 w-4 text-primary" />
+                Activity
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-1.5 pt-4">
+            <CardContent className="space-y-1 pt-3.5">
               {recentActivity.length === 0 ? (
-                <p className="text-xs text-muted-foreground py-6 text-center">
-                  No actions logged yet
-                </p>
+                <p className="text-xs text-muted-foreground/60 py-5 text-center">No activity yet</p>
               ) : (
                 recentActivity.map((entry) => {
                   const meta = entry.metadata as Record<string, unknown>;
@@ -377,15 +375,15 @@ export default async function DashboardPage() {
                       href={`/dashboard/problems/${entry.problem.id}`}
                       className="block cursor-pointer group"
                     >
-                      <div className="text-xs hover:bg-muted/50 rounded-xl p-3 -mx-1 border border-transparent hover:border-border/30 transition-all duration-200">
-                        <p className="font-bold truncate group-hover:text-primary transition-colors font-mono">
+                      <div className="text-xs hover:bg-muted/30 rounded-lg p-2.5 -mx-1 border border-transparent hover:border-border/20 transition-all duration-150">
+                        <p className="font-semibold truncate group-hover:text-primary transition-colors">
                           {entry.problem.title}
                         </p>
-                        <p className="text-muted-foreground mt-1">
+                        <p className="text-muted-foreground/60 mt-0.5 text-[11px]">
                           {ACTIVITY_LABELS[entry.type] ?? entry.type}
                           {meta.nodeTitle ? ` · ${meta.nodeTitle}` : ""}
                         </p>
-                        <p className="text-muted-foreground/50 mt-1 text-[10px] font-semibold font-mono uppercase tracking-wider">
+                        <p className="text-muted-foreground/40 mt-0.5 text-[10px] font-mono">
                           {formatDate(entry.createdAt)}
                         </p>
                       </div>
@@ -396,40 +394,40 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Quickstart links */}
-          <Card className="bg-card/60 backdrop-blur-sm border border-border/40 shadow-sm">
-            <CardHeader className="pb-3 pt-6 border-b border-border/40">
-              <CardTitle className="text-sm font-bold font-mono">Quick Actions</CardTitle>
+          {/* Quick Actions */}
+          <Card className="bg-card/50 border border-border/40 shadow-sm">
+            <CardHeader className="pb-3 pt-5 border-b border-border/30">
+              <CardTitle className="text-sm font-bold tracking-tight">Quick Actions</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2.5 pt-4">
+            <CardContent className="space-y-1.5 pt-3.5">
               {[
                 {
                   href: "/dashboard/new",
-                  label: "Define new problem",
+                  label: "New problem",
                   icon: Plus,
                   gradient: "from-indigo-500 to-violet-500",
                 },
                 {
                   href: "/dashboard/templates",
-                  label: "Browse decomposition templates",
+                  label: "Browse templates",
                   icon: LayoutGrid,
                   gradient: "from-emerald-500 to-teal-500",
                 },
                 {
                   href: "/dashboard/analytics",
-                  label: "View resolution metrics",
+                  label: "View analytics",
                   icon: BarChart3,
                   gradient: "from-amber-500 to-orange-500",
                 },
               ].map(({ href, label, icon: Icon, gradient }) => (
                 <Link key={href} href={href} className="block cursor-pointer group">
-                  <div className="flex items-center gap-3.5 rounded-xl p-3 hover:bg-muted/50 border border-transparent hover:border-border/30 transition-all duration-200 text-muted-foreground hover:text-foreground">
+                  <div className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-muted/30 border border-transparent hover:border-border/20 transition-all duration-150 text-muted-foreground/70 hover:text-foreground">
                     <div
-                      className={`p-2 rounded-lg bg-gradient-to-br ${gradient} text-white shadow-md shadow-primary/5 shrink-0`}
+                      className={`p-2 rounded-lg bg-gradient-to-br ${gradient} text-white shadow-sm shrink-0`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-3.5 w-3.5" />
                     </div>
-                    <span className="flex-1 text-xs font-semibold font-mono tracking-tight">{label}</span>
+                    <span className="flex-1 text-xs font-medium">{label}</span>
                     <ArrowRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
                 </Link>
@@ -439,28 +437,21 @@ export default async function DashboardPage() {
 
           {/* Premium Tier Info */}
           {tier !== "FREE" && (
-            <Card className="relative overflow-hidden border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent shadow-sm">
-              <CardContent className="pt-6 pb-6">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-primary/5 shrink-0">
-                    <Zap className="h-4 w-4" />
+            <Card className="relative overflow-hidden border border-primary/15 bg-gradient-to-br from-primary/[0.06] via-primary/[0.03] to-transparent shadow-sm">
+              <CardContent className="p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm shrink-0">
+                    <Sparkles className="h-4 w-4" />
                   </div>
-                  <span className="text-sm font-bold font-mono uppercase tracking-wider">{tier} Member</span>
-                  <Badge
-                    variant="default"
-                    className="text-[10px] font-bold tracking-wider uppercase ml-auto bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-500/10"
-                  >
-                    {subscription?.status}
-                  </Badge>
+                  <span className="font-semibold text-sm tracking-tight">{tier} Member</span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-3.5 leading-relaxed font-sans">
+                <p className="text-xs text-muted-foreground/70 leading-relaxed">
                   {tier === "ENTERPRISE"
-                    ? "Your account features full team collaboration access, custom systems prompts and webhooks metrics."
-                    : "Your account features unlimited problem workspaces and Claude response chat iteration."}
+                    ? "Full team collaboration, custom prompts, and webhooks."
+                    : "Unlimited problems, AI chat, and file attachments."}
                 </p>
               </CardContent>
-              {/* Soft decorative background glow */}
-              <div className="absolute -bottom-8 -right-8 w-28 h-28 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-8 -right-8 w-24 h-24 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
             </Card>
           )}
         </div>

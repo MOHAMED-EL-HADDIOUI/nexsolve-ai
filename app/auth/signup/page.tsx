@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Brain, Loader2, ArrowRight, Sparkles } from "lucide-react";
+import { Brain, Loader2, ArrowRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function SignUpPage() {
@@ -37,7 +37,8 @@ export default function SignUpPage() {
       if (!response.ok) {
         toast({
           title: "Registration failed",
-          description: data.error || "Failed to create account. Please check credentials rules.",
+          description:
+            data.error || "Registration failed. Please check your details and try again.",
           variant: "destructive",
         });
         return;
@@ -60,7 +61,7 @@ export default function SignUpPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       toast({
         title: "Registration failed",
         description: "Something went wrong. Please check connection and try again.",
@@ -105,7 +106,7 @@ export default function SignUpPage() {
 
         <Card className="bg-card/60 backdrop-blur-sm border border-border/40 overflow-hidden shadow-xl rounded-2xl relative">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-primary to-emerald-500" />
-          
+
           <CardHeader className="pt-8 pb-4 text-center">
             <CardTitle className="text-2xl font-bold font-mono">Create Account</CardTitle>
             <CardDescription className="text-xs">
@@ -147,14 +148,21 @@ export default function SignUpPage() {
                 <span className="w-full border-t border-border/40" />
               </div>
               <div className="relative flex justify-center text-[10px] font-bold tracking-wider uppercase font-mono">
-                <span className="bg-card/90 px-3.5 text-muted-foreground/60 rounded">Or write email</span>
+                <span className="bg-card/90 px-3.5 text-muted-foreground/60 rounded">
+                  Or write email
+                </span>
               </div>
             </div>
 
             {/* Registration Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">Full Name</Label>
+                <Label
+                  htmlFor="name"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono"
+                >
+                  Full Name
+                </Label>
                 <Input
                   id="name"
                   type="text"
@@ -168,7 +176,12 @@ export default function SignUpPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">Email Address</Label>
+                <Label
+                  htmlFor="email"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono"
+                >
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -182,7 +195,12 @@ export default function SignUpPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">Password</Label>
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono"
+                >
+                  Password
+                </Label>
                 <Input
                   id="password"
                   type="password"
@@ -200,9 +218,13 @@ export default function SignUpPage() {
                 type="submit"
                 className="w-full h-11 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold shadow-md hover:shadow-lg shadow-indigo-500/10 cursor-pointer transition-all duration-300"
                 disabled={isLoading}
+                aria-busy={isLoading}
               >
                 {isLoading ? (
-                  <Loader2 className="h-4.5 w-4.5 animate-spin mx-auto" />
+                  <Loader2
+                    className="h-4.5 w-4.5 animate-spin mx-auto"
+                    aria-label="Creating account..."
+                  />
                 ) : (
                   <span className="flex items-center justify-center gap-1.5">
                     Create Account
@@ -216,7 +238,10 @@ export default function SignUpPage() {
 
             <p className="text-center text-xs text-muted-foreground font-medium">
               Already have an account?{" "}
-              <Link href="/auth/signin" className="text-primary hover:underline font-semibold cursor-pointer">
+              <Link
+                href="/auth/signin"
+                className="text-primary hover:underline font-semibold cursor-pointer"
+              >
                 Sign in instead
               </Link>
             </p>

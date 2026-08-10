@@ -2,9 +2,13 @@
 // Install: npm install pusher pusher-js
 // Requires env vars: PUSHER_APP_ID, PUSHER_KEY, PUSHER_SECRET, PUSHER_CLUSTER
 
-let _pusher: any = null;
+interface PusherServer {
+  trigger: (channel: string, event: string, data: Record<string, unknown>) => Promise<void>;
+}
 
-async function getPusherServer() {
+let _pusher: PusherServer | null = null;
+
+async function getPusherServer(): Promise<PusherServer | null> {
   if (!process.env.PUSHER_APP_ID) return null;
   if (_pusher) return _pusher;
 
@@ -17,7 +21,7 @@ async function getPusherServer() {
       secret: process.env.PUSHER_SECRET!,
       cluster: process.env.PUSHER_CLUSTER ?? "mt1",
       useTLS: true,
-    });
+    }) as unknown as PusherServer;
     return _pusher;
   } catch {
     return null;

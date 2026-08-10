@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useToast } from "@/components/ui/use-toast";
 import { Loader2 } from "lucide-react";
@@ -37,11 +37,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchComments();
-  }, [nodeId, problemId]);
-
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       params.append("problemId", problemId);
@@ -54,7 +50,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
 
       const data = await response.json();
       setComments(data.comments || []);
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to load comments",
@@ -63,7 +59,11 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [problemId, nodeId, toast]);
+
+  useEffect(() => {
+    fetchComments();
+  }, [fetchComments]);
 
   const handleSubmit = async (content: string) => {
     if (!session?.user) return;
@@ -89,7 +89,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
 
       // Refresh comments
       await fetchComments();
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to post comment",
@@ -119,7 +119,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
 
       // Refresh comments
       await fetchComments();
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to post reply",
@@ -145,7 +145,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
 
       // Refresh comments
       await fetchComments();
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to update comment",
@@ -169,7 +169,7 @@ export function CommentThread({ nodeId, problemId }: CommentThreadProps) {
 
       // Refresh comments
       await fetchComments();
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to delete comment",

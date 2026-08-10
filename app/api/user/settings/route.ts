@@ -42,7 +42,14 @@ export async function PUT(req: NextRequest) {
     }
 
     // Build update data - only update API key if explicitly provided
-    const updateData: any = {
+    const updateData: {
+      customAiProvider: string | null;
+      customApiUrl: string | null;
+      customApiModel: string | null;
+      customApiKey?: string | null;
+      customInputCostPerM?: number | null;
+      customOutputCostPerM?: number | null;
+    } = {
       customAiProvider: customAiProvider || null,
       customApiUrl: customApiUrl || null,
       customApiModel: customApiModel || null,
