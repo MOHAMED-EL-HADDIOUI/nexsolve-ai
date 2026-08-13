@@ -60,7 +60,7 @@ export default function Home() {
       {/* Background blobs */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[700px] bg-gradient-radial from-primary/10 via-primary/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
       <div className="absolute top-[800px] right-[-10%] w-[500px] h-[500px] bg-gradient-radial from-emerald-500/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
-      
+
       {/* Global dot grid pattern */}
       <div
         className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02] -z-20 pointer-events-none"
@@ -85,11 +85,15 @@ export default function Home() {
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08]">
               Deconstruct Complex
               <br />
-              Challenges with <span className="bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 bg-clip-text text-transparent">AI Intelligence</span>
+              Challenges with{" "}
+              <span className="bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 bg-clip-text text-transparent">
+                AI Intelligence
+              </span>
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Break down any corporate roadblock or technical challenge into a structured tree of sub-problems. Generate actionable, budget-conscious solutions in seconds.
+              Break down any corporate roadblock or technical challenge into a structured tree of
+              sub-problems. Generate actionable, budget-conscious solutions in seconds.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-4">
@@ -117,7 +121,10 @@ export default function Home() {
             {/* Trust indicators */}
             <div className="flex flex-wrap items-center justify-center gap-6 pt-10 text-xs font-medium text-muted-foreground uppercase tracking-wider">
               {TRUST_ITEMS.map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 bg-muted/30 dark:bg-muted/10 border border-border/40 px-3.5 py-1.5 rounded-lg">
+                <div
+                  key={label}
+                  className="flex items-center gap-2 bg-muted/30 dark:bg-muted/10 border border-border/40 px-3.5 py-1.5 rounded-lg"
+                >
                   <Icon className="h-4 w-4 text-emerald-500" />
                   <span>{label}</span>
                 </div>
@@ -141,7 +148,9 @@ export default function Home() {
                 <span className="w-3 h-3 rounded-full bg-destructive/80" />
                 <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                 <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 bg-muted/60 dark:bg-muted/30 px-2.5 py-1 rounded">workspace / problem-tree-explorer</span>
+                <span className="ml-2 bg-muted/60 dark:bg-muted/30 px-2.5 py-1 rounded">
+                  workspace / problem-tree-explorer
+                </span>
               </div>
               <div className="hidden sm:flex items-center gap-2">
                 <span className="text-emerald-500 font-bold">● Live</span>
@@ -153,8 +162,12 @@ export default function Home() {
             <div className="bg-muted/40 dark:bg-muted/20 rounded-xl p-4 md:p-8 min-h-[300px] flex flex-col items-center justify-center gap-6 overflow-hidden">
               {/* Root node */}
               <div className="border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/15 p-4 rounded-xl shadow-md text-center max-w-sm w-full transition-all duration-300 transform hover:scale-[1.01]">
-                <div className="text-xs font-semibold text-primary uppercase font-mono tracking-wider">Root Challenge</div>
-                <div className="text-sm font-semibold mt-1">Scale API request rate limit from 1k to 10k req/sec</div>
+                <div className="text-xs font-semibold text-primary uppercase font-mono tracking-wider">
+                  Root Challenge
+                </div>
+                <div className="text-sm font-semibold mt-1">
+                  Scale API request rate limit from 1k to 10k req/sec
+                </div>
               </div>
 
               {/* Connector lines */}
@@ -164,18 +177,26 @@ export default function Home() {
               <div className="grid sm:grid-cols-2 gap-4 w-full max-w-3xl">
                 <div className="border border-border/60 bg-card hover:border-primary/40 p-4 rounded-xl shadow-sm transition-all duration-300 transform hover:scale-[1.01]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-semibold text-amber-500 uppercase font-mono tracking-wider bg-amber-500/10 px-2 py-0.5 rounded">Node 1.1</span>
+                    <span className="text-[10px] font-semibold text-amber-500 uppercase font-mono tracking-wider bg-amber-500/10 px-2 py-0.5 rounded">
+                      Node 1.1
+                    </span>
                     <span className="text-xs text-muted-foreground">In Progress</span>
                   </div>
-                  <div className="text-xs font-semibold">Implement Redis rate-limiting bucket counters</div>
+                  <div className="text-xs font-semibold">
+                    Implement Redis rate-limiting bucket counters
+                  </div>
                 </div>
 
                 <div className="border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 p-4 rounded-xl shadow-sm transition-all duration-300 transform hover:scale-[1.01]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-semibold text-emerald-500 uppercase font-mono tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded">Node 1.2</span>
+                    <span className="text-[10px] font-semibold text-emerald-500 uppercase font-mono tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded">
+                      Node 1.2
+                    </span>
                     <span className="text-xs text-emerald-500 font-medium">Solved</span>
                   </div>
-                  <div className="text-xs font-semibold">Scale target Kubernetes pods via custom Prometheus HPA</div>
+                  <div className="text-xs font-semibold">
+                    Scale target Kubernetes pods via custom Prometheus HPA
+                  </div>
                 </div>
               </div>
             </div>
@@ -184,7 +205,10 @@ export default function Home() {
       </section>
 
       {/* ── Features Section ── */}
-      <section id="features" className="py-20 md:py-28 bg-muted/30 dark:bg-muted/5 border-y border-border/40 relative">
+      <section
+        id="features"
+        className="py-20 md:py-28 bg-muted/30 dark:bg-muted/5 border-y border-border/40 relative"
+      >
         <div className="container mx-auto max-w-7xl px-4">
           <div className="text-center mb-16 animate-fade-up">
             <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3 font-mono">
@@ -194,7 +218,8 @@ export default function Home() {
               Everything You Need to Resolve Obstacles
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
-              Maximize efficiency with tools designed for precision engineering, startup operations, and analytical strategy.
+              Maximize efficiency with tools designed for precision engineering, startup operations,
+              and analytical strategy.
             </p>
           </div>
 
@@ -205,17 +230,19 @@ export default function Home() {
                 className="group relative bg-card rounded-xl border border-border/40 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden transform hover:-translate-y-1"
               >
                 {/* Visual card background glow */}
-                <div className={`absolute -bottom-10 -right-10 w-24 h-24 ${bgGlow} rounded-full blur-2xl group-hover:scale-150 transition-all duration-500`} />
+                <div
+                  className={`absolute -bottom-10 -right-10 w-24 h-24 ${bgGlow} rounded-full blur-2xl group-hover:scale-150 transition-all duration-500`}
+                />
 
-                <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${gradient} mb-5 shadow-md shadow-primary/5 text-white`}>
+                <div
+                  className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${gradient} mb-5 shadow-md shadow-primary/5 text-white`}
+                >
                   <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors font-mono">
                   {title}
                 </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {description}
-                </p>
+                <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
@@ -255,14 +282,15 @@ export default function Home() {
                   "Work through solutions with real-time token streaming, assign tasks to your team, and export code and docs.",
               },
             ].map(({ step, title, description }) => (
-              <div key={step} className="text-center group bg-card/40 border border-border/40 rounded-2xl p-6.5 hover:border-primary/20 hover:shadow-md transition-all duration-300 transform hover:scale-[1.01] cursor-pointer relative">
+              <div
+                key={step}
+                className="text-center group bg-card/40 border border-border/40 rounded-2xl p-6.5 hover:border-primary/20 hover:shadow-md transition-all duration-300 transform hover:scale-[1.01] cursor-pointer relative"
+              >
                 <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary font-bold text-lg mb-5 group-hover:bg-primary group-hover:text-white transition-all font-mono">
                   {step}
                 </div>
                 <h3 className="text-lg font-bold mb-2 font-mono">{title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {description}
-                </p>
+                <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
@@ -287,7 +315,8 @@ export default function Home() {
                 Problem Resolution?
               </h2>
               <p className="text-base md:text-lg text-white/80 max-w-xl mx-auto leading-relaxed">
-                Join engineering teams and strategic leaders using NexSolve AI to resolve complex challenges. Get started for free today.
+                Join engineering teams and strategic leaders using NexSolve AI to resolve complex
+                challenges. Get started for free today.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link href="/auth/signup">

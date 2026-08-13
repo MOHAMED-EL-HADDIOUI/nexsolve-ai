@@ -65,4 +65,3 @@ export function getDefaultModel(provider: string): string {
 export function hasConfiguredApiKey(secret: string | null | undefined): boolean {
   return Boolean(secret);
 }
-

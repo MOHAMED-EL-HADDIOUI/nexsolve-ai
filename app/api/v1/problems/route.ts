@@ -22,7 +22,14 @@ export async function GET(req: NextRequest) {
   const [problems, total] = await Promise.all([
     prisma.problem.findMany({
       where: { userId: ctx.userId },
-      select: { id: true, title: true, description: true, status: true, createdAt: true, updatedAt: true },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
       orderBy: { updatedAt: "desc" },
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -44,13 +51,19 @@ export async function POST(req: NextRequest) {
   }
 
   const parsed = createSchema.safeParse(await req.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
   const problem = await prisma.problem.create({
     data: {
       title: parsed.data.title,
       description: parsed.data.description,
-      treeData: { id: "root", title: parsed.data.title, description: parsed.data.description, children: [] },
+      treeData: {
+        id: "root",
+        title: parsed.data.title,
+        description: parsed.data.description,
+        children: [],
+      },
       userId: ctx.userId,
       status: "DRAFT",
     },

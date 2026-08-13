@@ -209,9 +209,7 @@ export function AttachmentUploader({
                       <Upload className="h-8 w-8 text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">
-                        {selectedFile.name}
-                      </p>
+                      <p className="text-sm font-medium truncate">{selectedFile.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatFileSize(selectedFile.size)}
                       </p>
@@ -260,11 +258,7 @@ export function AttachmentUploader({
                     )}
                   </Button>
                   {!isUploading && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setSelectedFile(null)}
-                    >
+                    <Button type="button" variant="outline" onClick={() => setSelectedFile(null)}>
                       Cancel
                     </Button>
                   )}

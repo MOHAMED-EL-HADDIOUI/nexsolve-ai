@@ -9,10 +9,7 @@ const updateSchema = z.object({
   name: z.string().min(2).max(80),
 });
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -36,16 +33,14 @@ export async function GET(
     if (!team) return NextResponse.json({ error: "Team not found" }, { status: 404 });
     return NextResponse.json(team);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (error instanceof Error && error.message === "FORBIDDEN")
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error fetching team:", error);
     return NextResponse.json({ error: "Failed to fetch team" }, { status: 500 });
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -56,21 +51,20 @@ export async function PATCH(
     });
 
     const parsed = updateSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const team = await prisma.team.update({ where: { id }, data: { name: parsed.data.name } });
     return NextResponse.json(team);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (error instanceof Error && error.message === "FORBIDDEN")
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error updating team:", error);
     return NextResponse.json({ error: "Failed to update team" }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -81,7 +75,10 @@ export async function DELETE(
       where: { teamId_userId: { teamId: id, userId: session.user.id } },
     });
     if (!member || member.role !== "OWNER") {
-      return NextResponse.json({ error: "Only the team owner can delete the team" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Only the team owner can delete the team" },
+        { status: 403 }
+      );
     }
 
     await prisma.team.delete({ where: { id } });

@@ -9,7 +9,14 @@ interface LogContext {
 }
 
 // Redacted fields — never log these
-const REDACTED = new Set(["password", "token", "apiKey", "secret", "authorization", "customApiKey"]);
+const REDACTED = new Set([
+  "password",
+  "token",
+  "apiKey",
+  "secret",
+  "authorization",
+  "customApiKey",
+]);
 
 function redact(obj: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -66,7 +73,11 @@ export function withTiming<T>(
       return result;
     },
     (err) => {
-      logger.error(`Error in ${label}`, { ...context, durationMs: Date.now() - start, error: String(err) });
+      logger.error(`Error in ${label}`, {
+        ...context,
+        durationMs: Date.now() - start,
+        error: String(err),
+      });
       throw err;
     }
   );

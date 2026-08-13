@@ -29,10 +29,12 @@ export async function authenticateApiKey(req: NextRequest): Promise<ApiKeyContex
     const valid = await bcrypt.compare(rawKey, candidate.keyHash);
     if (valid) {
       // Update lastUsedAt without awaiting to avoid latency hit
-      prisma.apiKey.update({
-        where: { id: candidate.id },
-        data: { lastUsedAt: new Date() },
-      }).catch(() => {});
+      prisma.apiKey
+        .update({
+          where: { id: candidate.id },
+          data: { lastUsedAt: new Date() },
+        })
+        .catch(() => {});
 
       return { userId: candidate.userId, scopes: candidate.scopes, keyId: candidate.id };
     }

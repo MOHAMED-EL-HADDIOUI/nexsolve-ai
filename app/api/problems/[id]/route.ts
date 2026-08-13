@@ -50,9 +50,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     // Check access: owner OR team member
     if (problem.userId !== session.user.id) {
-      const hasAccess = problem.teamId
-        ? await canUserAccessProblem(session.user.id, id)
-        : false;
+      const hasAccess = problem.teamId ? await canUserAccessProblem(session.user.id, id) : false;
       if (!hasAccess) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }

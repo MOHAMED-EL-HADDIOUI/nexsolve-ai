@@ -11,10 +11,7 @@ const inviteSchema = z.object({
   role: z.enum(["EDITOR", "VIEWER"]).default("VIEWER"),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -25,7 +22,8 @@ export async function POST(
     });
 
     const parsed = inviteSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const { email, role } = parsed.data;
 
@@ -59,13 +57,17 @@ export async function POST(
     });
 
     // In production, send email with inviteToken via Resend/SendGrid here
-    return NextResponse.json({
-      invitedEmail: email,
-      role,
-      message: "Invitation sent",
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        invitedEmail: email,
+        role,
+        message: "Invitation sent",
+      },
+      { status: 201 }
+    );
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (error instanceof Error && error.message === "FORBIDDEN")
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error creating invite:", error);
     return NextResponse.json({ error: "Failed to create invite" }, { status: 500 });
   }

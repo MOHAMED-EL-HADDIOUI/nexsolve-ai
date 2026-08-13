@@ -14,7 +14,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Search, Users, Sparkles, Briefcase, Settings, ClipboardList, User, Folder } from "lucide-react";
+import {
+  Loader2,
+  Search,
+  Users,
+  Sparkles,
+  Briefcase,
+  Settings,
+  ClipboardList,
+  User,
+  Folder,
+} from "lucide-react";
 
 interface Template {
   id: string;
@@ -94,7 +104,8 @@ export function TemplateGallery() {
     } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create problem from template",
+        description:
+          error instanceof Error ? error.message : "Failed to create problem from template",
         variant: "destructive",
       });
     } finally {
@@ -145,16 +156,24 @@ export function TemplateGallery() {
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
             <SelectItem value="Business">
-              <span className="flex items-center gap-2"><Briefcase className="h-3.5 w-3.5 text-muted-foreground" /> Business</span>
+              <span className="flex items-center gap-2">
+                <Briefcase className="h-3.5 w-3.5 text-muted-foreground" /> Business
+              </span>
             </SelectItem>
             <SelectItem value="Technical">
-              <span className="flex items-center gap-2"><Settings className="h-3.5 w-3.5 text-muted-foreground" /> Technical</span>
+              <span className="flex items-center gap-2">
+                <Settings className="h-3.5 w-3.5 text-muted-foreground" /> Technical
+              </span>
             </SelectItem>
             <SelectItem value="Project">
-              <span className="flex items-center gap-2"><ClipboardList className="h-3.5 w-3.5 text-muted-foreground" /> Project</span>
+              <span className="flex items-center gap-2">
+                <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" /> Project
+              </span>
             </SelectItem>
             <SelectItem value="Personal">
-              <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-muted-foreground" /> Personal</span>
+              <span className="flex items-center gap-2">
+                <User className="h-3.5 w-3.5 text-muted-foreground" /> Personal
+              </span>
             </SelectItem>
           </SelectContent>
         </Select>
@@ -193,9 +212,7 @@ export function TemplateGallery() {
                 </div>
               </CardHeader>
               <CardContent className="flex-1 flex flex-col">
-                <p className="text-sm text-muted-foreground mb-4 flex-1">
-                  {template.description}
-                </p>
+                <p className="text-sm text-muted-foreground mb-4 flex-1">{template.description}</p>
 
                 <div className="flex items-center justify-between pt-4 border-t">
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">

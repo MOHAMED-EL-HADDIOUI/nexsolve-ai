@@ -1,14 +1,13 @@
 import { isIP } from "net";
 
-const BLOCKED_HOSTS = new Set([
-  "localhost",
-  "metadata.google.internal",
-  "169.254.169.254",
-]);
+const BLOCKED_HOSTS = new Set(["localhost", "metadata.google.internal", "169.254.169.254"]);
 
 function isPrivateIPv4(hostname: string): boolean {
   const parts = hostname.split(".").map((part) => Number(part));
-  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
+  if (
+    parts.length !== 4 ||
+    parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)
+  ) {
     return false;
   }
 
@@ -69,4 +68,3 @@ export function validateSafeOutboundUrl(
 
   return url.toString();
 }
-

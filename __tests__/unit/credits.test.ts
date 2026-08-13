@@ -11,33 +11,53 @@ const { txState, txClient, mockPrisma } = vi.hoisted(() => {
 
   const client = {
     creditBalance: {
-      upsert: vi.fn(async ({ where, update, create }: { where: { userId: string }; update: { credits?: { increment?: number } }; create?: { credits?: number } }) => {
-        if (update?.credits?.increment) {
-          state.balance.credits += update.credits.increment;
-        } else if (state.balance.credits === 0 && create) {
-          state.balance.credits = create.credits ?? 0;
+      upsert: vi.fn(
+        async ({
+          where,
+          update,
+          create,
+        }: {
+          where: { userId: string };
+          update: { credits?: { increment?: number } };
+          create?: { credits?: number };
+        }) => {
+          if (update?.credits?.increment) {
+            state.balance.credits += update.credits.increment;
+          } else if (state.balance.credits === 0 && create) {
+            state.balance.credits = create.credits ?? 0;
+          }
+          return { userId: where.userId, credits: state.balance.credits };
         }
-        return { userId: where.userId, credits: state.balance.credits };
-      }),
-      updateMany: vi.fn(async ({ where, data }: { where: { credits?: { gte?: number } }; data: { credits?: { decrement?: number } } }) => {
-        const need = data.credits?.decrement ?? 0;
-        const guard = where.credits?.gte ?? 0;
-        if (state.balance.credits >= guard) {
-          state.balance.credits -= need;
-          return { count: 1 };
+      ),
+      updateMany: vi.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { credits?: { gte?: number } };
+          data: { credits?: { decrement?: number } };
+        }) => {
+          const need = data.credits?.decrement ?? 0;
+          const guard = where.credits?.gte ?? 0;
+          if (state.balance.credits >= guard) {
+            state.balance.credits -= need;
+            return { count: 1 };
+          }
+          return { count: 0 };
         }
-        return { count: 0 };
-      }),
+      ),
       findUnique: vi.fn(async ({ where }: { where: { userId: string } }) => ({
         userId: where.userId,
         credits: state.balance.credits,
       })),
     },
     creditTransaction: {
-      create: vi.fn(async ({ data }: { data: { amount: number; type: string; externalId?: string } }) => {
-        state.transactionsLog.push(data);
-        return data;
-      }),
+      create: vi.fn(
+        async ({ data }: { data: { amount: number; type: string; externalId?: string } }) => {
+          state.transactionsLog.push(data);
+          return data;
+        }
+      ),
       findUnique: vi.fn(async ({ where }: { where: { externalId: string } }) =>
         state.existingExternalIds.has(where.externalId)
           ? { id: "existing", externalId: where.externalId }

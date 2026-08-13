@@ -38,7 +38,11 @@ export async function PATCH(
         id,
         OR: [
           { userId: session.user.id },
-          { team: { members: { some: { userId: session.user.id, role: { in: ["OWNER", "EDITOR"] } } } } },
+          {
+            team: {
+              members: { some: { userId: session.user.id, role: { in: ["OWNER", "EDITOR"] } } },
+            },
+          },
         ],
       },
     });

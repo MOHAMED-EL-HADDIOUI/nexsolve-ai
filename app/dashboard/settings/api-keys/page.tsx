@@ -34,10 +34,15 @@ export default function ApiKeysPage() {
   useEffect(() => {
     fetch("/api/keys")
       .then((r) => {
-        if (r.status === 403) { setBlocked(true); return null; }
+        if (r.status === 403) {
+          setBlocked(true);
+          return null;
+        }
         return r.json();
       })
-      .then((data) => { if (data) setKeys(Array.isArray(data) ? data : []); })
+      .then((data) => {
+        if (data) setKeys(Array.isArray(data) ? data : []);
+      })
       .catch(() => toast({ title: "Failed to load keys", variant: "destructive" }))
       .finally(() => setLoading(false));
   }, [toast]);
@@ -49,8 +54,14 @@ export default function ApiKeysPage() {
   };
 
   const handleCreate = async () => {
-    if (!name.trim()) { toast({ title: "Name is required", variant: "destructive" }); return; }
-    if (selectedScopes.length === 0) { toast({ title: "Select at least one scope", variant: "destructive" }); return; }
+    if (!name.trim()) {
+      toast({ title: "Name is required", variant: "destructive" });
+      return;
+    }
+    if (selectedScopes.length === 0) {
+      toast({ title: "Select at least one scope", variant: "destructive" });
+      return;
+    }
     setCreating(true);
     try {
       const res = await fetch("/api/keys", {
@@ -58,8 +69,14 @@ export default function ApiKeysPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim(), scopes: selectedScopes }),
       });
-      if (res.status === 403) { setBlocked(true); return; }
-      if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
+      if (res.status === 403) {
+        setBlocked(true);
+        return;
+      }
+      if (!res.ok) {
+        const e = await res.json();
+        throw new Error(e.error);
+      }
       const data = await res.json();
       setRevealedKey(data.key);
       setKeys((prev) => [{ ...data, key: undefined }, ...prev]);
@@ -155,13 +172,25 @@ export default function ApiKeysPage() {
                 className="shrink-0 h-9 w-9"
                 onClick={() => copyToClipboard(revealedKey)}
               >
-                {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                {copied ? (
+                  <Check className="h-4 w-4 text-emerald-500" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground/60">
-              Pass as <code className="bg-background/60 px-1 py-0.5 rounded text-[10px] font-mono border border-border/20">Authorization: Bearer {revealedKey.slice(0, 12)}…</code>
+              Pass as{" "}
+              <code className="bg-background/60 px-1 py-0.5 rounded text-[10px] font-mono border border-border/20">
+                Authorization: Bearer {revealedKey.slice(0, 12)}…
+              </code>
             </p>
-            <Button variant="ghost" size="sm" onClick={() => setRevealedKey(null)} className="text-xs h-8">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setRevealedKey(null)}
+              className="text-xs h-8"
+            >
               I&apos;ve saved my key
             </Button>
           </CardContent>
@@ -208,7 +237,9 @@ export default function ApiKeysPage() {
                 {creating ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
                 Create Key
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>
+                Cancel
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -236,7 +267,13 @@ export default function ApiKeysPage() {
                     </div>
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {key.scopes.map((s) => (
-                        <Badge key={s} variant="outline" className="text-[10px] font-mono border-border/30">{s}</Badge>
+                        <Badge
+                          key={s}
+                          variant="outline"
+                          className="text-[10px] font-mono border-border/30"
+                        >
+                          {s}
+                        </Badge>
                       ))}
                     </div>
                     <p className="text-[11px] text-muted-foreground/50 mt-2">
@@ -265,9 +302,17 @@ export default function ApiKeysPage() {
       <Card className="bg-muted/20 border-border/30">
         <CardContent className="p-4">
           <p className="text-xs text-muted-foreground/60">
-            Base URL: <code className="bg-background/60 px-1.5 py-0.5 rounded text-[11px] font-mono border border-border/20">{process.env.NEXT_PUBLIC_APP_URL ?? "https://nexsolve.ai"}/api/v1</code>
+            Base URL:{" "}
+            <code className="bg-background/60 px-1.5 py-0.5 rounded text-[11px] font-mono border border-border/20">
+              {process.env.NEXT_PUBLIC_APP_URL ?? "https://nexsolve.ai"}/api/v1
+            </code>
             {` · `}
-            <a href="/openapi.yaml" className="text-primary hover:underline font-medium" target="_blank" rel="noopener noreferrer">
+            <a
+              href="/openapi.yaml"
+              className="text-primary hover:underline font-medium"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               OpenAPI spec
             </a>
           </p>

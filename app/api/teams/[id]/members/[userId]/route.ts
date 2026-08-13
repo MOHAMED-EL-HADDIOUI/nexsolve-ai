@@ -32,7 +32,8 @@ export async function PATCH(
     }
 
     const parsed = updateRoleSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const updated = await prisma.teamMember.update({
       where: { teamId_userId: { teamId: id, userId } },
@@ -42,7 +43,8 @@ export async function PATCH(
 
     return NextResponse.json(updated);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (error instanceof Error && error.message === "FORBIDDEN")
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error updating member role:", error);
     return NextResponse.json({ error: "Failed to update member role" }, { status: 500 });
   }
@@ -76,7 +78,8 @@ export async function DELETE(
     await prisma.teamMember.delete({ where: { teamId_userId: { teamId: id, userId } } });
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === "FORBIDDEN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (error instanceof Error && error.message === "FORBIDDEN")
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     console.error("Error removing member:", error);
     return NextResponse.json({ error: "Failed to remove member" }, { status: 500 });
   }

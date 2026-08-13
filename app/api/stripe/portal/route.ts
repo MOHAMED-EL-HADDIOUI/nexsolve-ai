@@ -17,10 +17,7 @@ export async function POST(_req: NextRequest) {
     });
 
     if (!subscription?.stripeCustomerId) {
-      return NextResponse.json(
-        { error: "No active subscription found" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No active subscription found" }, { status: 400 });
     }
 
     const portalUrl = await createPortalSession(subscription.stripeCustomerId);
@@ -28,9 +25,6 @@ export async function POST(_req: NextRequest) {
     return NextResponse.json({ url: portalUrl });
   } catch (error) {
     console.error("Error creating portal session:", error);
-    return NextResponse.json(
-      { error: "Failed to create portal session" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create portal session" }, { status: 500 });
   }
 }

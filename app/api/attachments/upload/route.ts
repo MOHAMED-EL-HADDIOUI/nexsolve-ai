@@ -55,10 +55,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!problemId) {
-      return NextResponse.json(
-        { error: "problemId is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "problemId is required" }, { status: 400 });
     }
 
     // Verify user has access to the problem
@@ -81,10 +78,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (!problem) {
-      return NextResponse.json(
-        { error: "Problem not found or access denied" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Problem not found or access denied" }, { status: 404 });
     }
 
     // Get user's subscription tier
@@ -191,9 +185,6 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Error uploading file:", error);
-    return NextResponse.json(
-      { error: "Failed to upload file" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
   }
 }

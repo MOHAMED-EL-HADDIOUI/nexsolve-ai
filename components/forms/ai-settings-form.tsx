@@ -20,7 +20,7 @@ interface UserAIConfig {
 export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | null }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  
+
   const [provider, setProvider] = useState<string>(initialData?.customAiProvider || "");
   const [apiKey, setApiKey] = useState<string>(initialData?.customApiKey || "");
   const [apiUrl, setApiUrl] = useState<string>(initialData?.customApiUrl || "");
@@ -45,7 +45,7 @@ export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | nu
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customAiProvider: provider || null,
-          customApiKey: isMaskedKey ? undefined : (apiKey || null),
+          customApiKey: isMaskedKey ? undefined : apiKey || null,
           customApiUrl: apiUrl || null,
           customApiModel: apiModel || null,
           customInputCostPerM: inputCost ? parseFloat(inputCost) : null,
@@ -111,7 +111,9 @@ export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | nu
               <option value="anthropic">Anthropic Claude</option>
               <option value="openai">OpenAI API</option>
               <option value="google">Google Gemini</option>
-              <option value="openai-compatible">OpenAI-Compatible (Nvidia NIM, DeepSeek, Ollama)</option>
+              <option value="openai-compatible">
+                OpenAI-Compatible (Nvidia NIM, DeepSeek, Ollama)
+              </option>
             </select>
           </div>
 
@@ -143,7 +145,8 @@ export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | nu
                     onChange={(e) => setApiUrl(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    For example, use <code>https://integrate.api.nvidia.com/v1</code> for Nvidia NIM, or <code>http://localhost:11434/v1</code> for local Ollama.
+                    For example, use <code>https://integrate.api.nvidia.com/v1</code> for Nvidia
+                    NIM, or <code>http://localhost:11434/v1</code> for local Ollama.
                   </p>
                 </div>
               )}
@@ -159,10 +162,10 @@ export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | nu
                     provider === "anthropic"
                       ? "claude-sonnet-4-20250514"
                       : provider === "openai"
-                      ? "gpt-4-turbo-preview"
-                      : provider === "google"
-                      ? "gemini-2.5-flash"
-                      : "model-name"
+                        ? "gpt-4-turbo-preview"
+                        : provider === "google"
+                          ? "gemini-2.5-flash"
+                          : "model-name"
                   }
                   value={apiModel}
                   onChange={(e) => setApiModel(e.target.value)}
@@ -177,9 +180,9 @@ export function AiSettingsForm({ initialData }: { initialData: UserAIConfig | nu
                       <DollarSign className="h-4 w-4" /> Custom Token Costs (Optional)
                     </Label>
                     <p className="text-xs text-muted-foreground mb-3">
-                      Set your own cost rates per 1M tokens. If left empty, the system default
-                      rate ($3.00 / $15.00) will apply. Set both to <strong>0</strong> for
-                      self-hosted models with no API cost.
+                      Set your own cost rates per 1M tokens. If left empty, the system default rate
+                      ($3.00 / $15.00) will apply. Set both to <strong>0</strong> for self-hosted
+                      models with no API cost.
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">

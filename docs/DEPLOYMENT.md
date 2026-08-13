@@ -25,6 +25,7 @@ Vercel is the recommended platform for deploying Next.js applications.
 ### Deployment Steps
 
 1. **Push code to Git repository**
+
    ```bash
    git add .
    git commit -m "Prepare for deployment"
@@ -108,7 +109,7 @@ docker run -p 3000:3000 \
 Create `docker-compose.yml`:
 
 ```yaml
-version: '3.8'
+version: "3.8"
 
 services:
   app:
@@ -382,16 +383,19 @@ PUSHER_SECRET="..."
 ### View Application Logs
 
 **Vercel:**
+
 ```bash
 vercel logs <deployment-url>
 ```
 
 **PM2:**
+
 ```bash
 pm2 logs nexsolve-ai
 ```
 
 **Docker:**
+
 ```bash
 docker logs <container-id>
 ```
@@ -399,11 +403,13 @@ docker logs <container-id>
 ### Database Backups
 
 **Automated (recommended):**
+
 - Vercel Postgres: Automatic backups included
 - Supabase: Daily backups included
 - AWS RDS: Configure automated backups
 
 **Manual:**
+
 ```bash
 pg_dump -U nexsolve nexsolve_ai > backup_$(date +%Y%m%d).sql
 ```
@@ -411,9 +417,11 @@ pg_dump -U nexsolve nexsolve_ai > backup_$(date +%Y%m%d).sql
 ### Update Deployment
 
 **Vercel:**
+
 - Push to main branch (auto-deploys)
 
 **VPS:**
+
 ```bash
 cd /var/www/nexsolve-ai
 git pull origin main
@@ -423,6 +431,7 @@ pm2 restart nexsolve-ai
 ```
 
 **Docker:**
+
 ```bash
 docker-compose down
 docker-compose build
@@ -459,6 +468,7 @@ See [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) for common deployment issues.
 ## Support
 
 For deployment issues:
+
 - Check documentation: `/docs`
 - GitHub Issues: https://github.com/yourusername/nexsolve-ai/issues
 - Email: support@nexsolve.ai

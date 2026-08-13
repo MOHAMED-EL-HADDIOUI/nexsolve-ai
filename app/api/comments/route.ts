@@ -116,10 +116,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (!problem) {
-      return NextResponse.json(
-        { error: "Problem not found or access denied" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Problem not found or access denied" }, { status: 404 });
     }
 
     // If parentId is provided, verify it exists
@@ -129,10 +126,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (!parentComment) {
-        return NextResponse.json(
-          { error: "Parent comment not found" },
-          { status: 404 }
-        );
+        return NextResponse.json({ error: "Parent comment not found" }, { status: 404 });
       }
     }
 
@@ -159,12 +153,7 @@ export async function POST(req: NextRequest) {
 
     // Parse and create mentions
     const mentions = parseMentions(content);
-    await createMentionNotifications(
-      comment.id,
-      mentions,
-      session.user.id,
-      problemId
-    );
+    await createMentionNotifications(comment.id, mentions, session.user.id, problemId);
 
     // If this is a reply, notify the parent comment author
     if (parentId) {
@@ -201,10 +190,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(comment, { status: 201 });
   } catch (error) {
     console.error("Error creating comment:", error);
-    return NextResponse.json(
-      { error: "Failed to create comment" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create comment" }, { status: 500 });
   }
 }
 
@@ -295,10 +281,7 @@ export async function GET(req: NextRequest) {
       });
 
       if (!problem) {
-        return NextResponse.json(
-          { error: "Problem not found or access denied" },
-          { status: 404 }
-        );
+        return NextResponse.json({ error: "Problem not found or access denied" }, { status: 404 });
       }
     }
 
@@ -381,9 +364,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Error fetching comments:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch comments" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch comments" }, { status: 500 });
   }
 }

@@ -8,13 +8,12 @@ function getEncryptionKey(): Buffer {
   if (!key) {
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "[FATAL] ENCRYPTION_KEY must be set in production. " +
-        "Run: openssl rand -hex 32"
+        "[FATAL] ENCRYPTION_KEY must be set in production. " + "Run: openssl rand -hex 32"
       );
     }
     console.warn(
       "[encryption] ENCRYPTION_KEY not set — using dev-only fallback. " +
-      "DO NOT deploy to production without ENCRYPTION_KEY."
+        "DO NOT deploy to production without ENCRYPTION_KEY."
     );
     const hash = crypto.createHash("sha256").update("dev-only-insecure-fallback").digest();
     return hash;
@@ -53,7 +52,9 @@ function tryDecrypt(key: Buffer, encryptedText: string): string | null {
       const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
       decipher.setAuthTag(tag);
       return decipher.update(data) + decipher.final("utf8");
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   try {
@@ -64,7 +65,9 @@ function tryDecrypt(key: Buffer, encryptedText: string): string | null {
     let decrypted = decipher.update(part3, "hex", "utf8");
     decrypted += decipher.final("utf8");
     return decrypted;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export function decrypt(encryptedText: string): string {

@@ -7,8 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import {
-  Loader2, ChevronRight, ChevronDown, Sparkles, Activity, MessageSquare,
-  Layers, Folder, Info, AlertCircle, FileText, RefreshCw, LayoutGrid,
+  Loader2,
+  ChevronRight,
+  ChevronDown,
+  Sparkles,
+  Activity,
+  MessageSquare,
+  Layers,
+  Folder,
+  Info,
+  AlertCircle,
+  FileText,
+  RefreshCw,
+  LayoutGrid,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import type { ProblemNode, NodeStatus, ProblemWorkspace } from "@/types";
@@ -82,7 +93,11 @@ export default function ProblemWorkspacePage() {
     } catch {
       toast({ title: "Error", description: "Failed to generate solution", variant: "destructive" });
     } finally {
-      setGeneratingNodes((prev) => { const next = new Set(prev); next.delete(node.id); return next; });
+      setGeneratingNodes((prev) => {
+        const next = new Set(prev);
+        next.delete(node.id);
+        return next;
+      });
     }
   };
 
@@ -119,29 +134,50 @@ export default function ProblemWorkspacePage() {
           }`}
           style={{ marginLeft: `${level * 16}px` }}
           onClick={() => setSelectedNode(node)}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedNode(node); } }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSelectedNode(node);
+            }
+          }}
           role="button"
           tabIndex={0}
           aria-label={`Select node: ${node.title}`}
         >
           {hasChildren ? (
             <button
-              onClick={(e) => { e.stopPropagation(); toggleNode(node.id); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleNode(node.id);
+              }}
               className="mt-0.5 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer"
               aria-label={isExpanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
               aria-expanded={isExpanded}
             >
-              {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
             </button>
-          ) : <div className="w-4 shrink-0" />}
+          ) : (
+            <div className="w-4 shrink-0" />
+          )}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap justify-between">
               <h4 className="font-semibold text-xs truncate">{node.title}</h4>
               <div onClick={(e) => e.stopPropagation()}>
-                <NodeStatusBadge problemId={problem!.id} nodeId={node.id} status={node.status} onStatusChange={handleNodeStatusChange} />
+                <NodeStatusBadge
+                  problemId={problem!.id}
+                  nodeId={node.id}
+                  status={node.status}
+                  onStatusChange={handleNodeStatusChange}
+                />
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground/70 line-clamp-1 mt-0.5">{node.description}</p>
+            <p className="text-[11px] text-muted-foreground/70 line-clamp-1 mt-0.5">
+              {node.description}
+            </p>
             {solution && (
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500 mt-1">
                 <Sparkles className="h-3 w-3 shrink-0" /> Solution ready
@@ -178,7 +214,9 @@ export default function ProblemWorkspacePage() {
           </div>
           <div className="space-y-1">
             <h2 className="text-lg font-bold tracking-tight">Something went wrong</h2>
-            <p className="text-sm text-muted-foreground/70">An error occurred while loading the problem workspace</p>
+            <p className="text-sm text-muted-foreground/70">
+              An error occurred while loading the problem workspace
+            </p>
           </div>
           {errorDigest && (
             <div className="p-3 rounded-lg bg-muted/50 border border-border/30">
@@ -186,11 +224,18 @@ export default function ProblemWorkspacePage() {
             </div>
           )}
           <div className="flex gap-3 justify-center">
-            <Button onClick={fetchProblem} className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 shadow-md cursor-pointer">
+            <Button
+              onClick={fetchProblem}
+              className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 shadow-md cursor-pointer"
+            >
               <RefreshCw className="mr-2 h-4 w-4" />
               Try again
             </Button>
-            <Button variant="outline" onClick={() => window.location.href = "/dashboard"} className="border-border/60 cursor-pointer">
+            <Button
+              variant="outline"
+              onClick={() => (window.location.href = "/dashboard")}
+              className="border-border/60 cursor-pointer"
+            >
               <LayoutGrid className="mr-2 h-4 w-4" />
               Dashboard
             </Button>
@@ -214,9 +259,16 @@ export default function ProblemWorkspacePage() {
             <Folder className="h-4 w-4" /> Workspace
           </div>
           <h2 className="text-lg font-bold tracking-tight line-clamp-1">{problem.title}</h2>
-          <p className="text-xs text-muted-foreground/70 mt-1 line-clamp-2 leading-relaxed">{problem.description}</p>
+          <p className="text-xs text-muted-foreground/70 mt-1 line-clamp-2 leading-relaxed">
+            {problem.description}
+          </p>
           <div className="flex items-center gap-2 flex-wrap pt-3.5">
-            <ShareExportButtons problemId={problem.id} problemTitle={problem.title} shareToken={problem.shareToken} isPublic={problem.isPublic} />
+            <ShareExportButtons
+              problemId={problem.id}
+              problemTitle={problem.title}
+              shareToken={problem.shareToken}
+              isPublic={problem.isPublic}
+            />
             <PresenceAvatars problemId={problem.id} />
           </div>
         </div>
@@ -226,25 +278,40 @@ export default function ProblemWorkspacePage() {
         </div>
 
         <div className="space-y-1 flex-1 py-1 overflow-y-auto">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/50 mb-2">Decomposition Tree</p>
+          <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/50 mb-2">
+            Decomposition Tree
+          </p>
           {renderNode(problem.treeData)}
         </div>
 
         <div className="flex flex-col gap-1 border-t border-border/30 pt-3.5">
           <Link href={`/dashboard/problems/${problem.id}/chat`}>
-            <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9"
+            >
               <MessageSquare className="h-4 w-4 shrink-0" /> AI Chat
             </Button>
           </Link>
           <Link href={`/dashboard/problems/${problem.id}/compare`}>
-            <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9"
+            >
               <Layers className="h-4 w-4 shrink-0" /> Compare Solutions
             </Button>
           </Link>
         </div>
 
         <div className="border-t border-border/30 pt-3.5">
-          <Button variant="ghost" size="sm" className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9" onClick={() => setShowActivity((v) => !v)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start gap-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer h-9"
+            onClick={() => setShowActivity((v) => !v)}
+          >
             <Activity className="h-4 w-4 shrink-0" />
             {showActivity ? "Hide" : "Show"} Activity
           </Button>
@@ -262,11 +329,25 @@ export default function ProblemWorkspacePage() {
           <div className="max-w-4xl mx-auto space-y-5 animate-fade-in">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/30 pb-5">
               <div className="space-y-1 flex-1">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-primary bg-primary/10 px-2.5 py-1 rounded">Selected Node</span>
+                <span className="text-[10px] font-bold tracking-wider uppercase text-primary bg-primary/10 px-2.5 py-1 rounded">
+                  Selected Node
+                </span>
                 <h3 className="text-xl font-bold tracking-tight pt-1.5">{selectedNode.title}</h3>
-                <p className="text-sm text-muted-foreground/70 leading-relaxed">{selectedNode.description}</p>
+                <p className="text-sm text-muted-foreground/70 leading-relaxed">
+                  {selectedNode.description}
+                </p>
               </div>
-              <NodeStatusBadge problemId={problem.id} nodeId={selectedNode.id} status={selectedNode.status} onStatusChange={(nodeId, newStatus) => { handleNodeStatusChange(nodeId, newStatus); setSelectedNode((prev) => prev?.id === nodeId ? { ...prev, status: newStatus } : prev); }} />
+              <NodeStatusBadge
+                problemId={problem.id}
+                nodeId={selectedNode.id}
+                status={selectedNode.status}
+                onStatusChange={(nodeId, newStatus) => {
+                  handleNodeStatusChange(nodeId, newStatus);
+                  setSelectedNode((prev) =>
+                    prev?.id === nodeId ? { ...prev, status: newStatus } : prev
+                  );
+                }}
+              />
             </div>
 
             {currentSolution ? (
@@ -282,8 +363,20 @@ export default function ProblemWorkspacePage() {
                   <div className="prose prose-sm dark:prose-invert max-w-none border border-border/20 bg-background/50 p-5 rounded-xl">
                     <ReactMarkdown>{currentSolution.content}</ReactMarkdown>
                   </div>
-                  <Button onClick={() => generateSolution(selectedNode)} disabled={generatingNodes.has(selectedNode.id)} variant="outline" size="sm" className="border-border/60 hover:border-primary/30 cursor-pointer text-xs">
-                    {generatingNodes.has(selectedNode.id) ? <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Regenerating...</> : "Regenerate Solution"}
+                  <Button
+                    onClick={() => generateSolution(selectedNode)}
+                    disabled={generatingNodes.has(selectedNode.id)}
+                    variant="outline"
+                    size="sm"
+                    className="border-border/60 hover:border-primary/30 cursor-pointer text-xs"
+                  >
+                    {generatingNodes.has(selectedNode.id) ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Regenerating...
+                      </>
+                    ) : (
+                      "Regenerate Solution"
+                    )}
                   </Button>
                 </CardContent>
               </Card>
@@ -296,10 +389,24 @@ export default function ProblemWorkspacePage() {
                     </div>
                     <div className="space-y-1">
                       <h4 className="font-semibold text-sm">No solution yet</h4>
-                      <p className="text-xs text-muted-foreground/70 leading-relaxed">Generate an AI solution for this node.</p>
+                      <p className="text-xs text-muted-foreground/70 leading-relaxed">
+                        Generate an AI solution for this node.
+                      </p>
                     </div>
-                    <Button onClick={() => generateSolution(selectedNode)} disabled={generatingNodes.has(selectedNode.id)} className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold shadow-sm cursor-pointer h-9 text-xs gap-1.5">
-                      {generatingNodes.has(selectedNode.id) ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Generating...</> : <><Sparkles className="h-3.5 w-3.5" /> Generate Solution</>}
+                    <Button
+                      onClick={() => generateSolution(selectedNode)}
+                      disabled={generatingNodes.has(selectedNode.id)}
+                      className="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold shadow-sm cursor-pointer h-9 text-xs gap-1.5"
+                    >
+                      {generatingNodes.has(selectedNode.id) ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3.5 w-3.5" /> Generate Solution
+                        </>
+                      )}
                     </Button>
                   </div>
                 </CardContent>
@@ -324,7 +431,13 @@ export default function ProblemWorkspacePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-5 pt-4">
-                <AttachmentUploader problemId={problem.id} nodeId={selectedNode.id} onUploadComplete={() => window.dispatchEvent(new CustomEvent("attachments-updated"))} />
+                <AttachmentUploader
+                  problemId={problem.id}
+                  nodeId={selectedNode.id}
+                  onUploadComplete={() =>
+                    window.dispatchEvent(new CustomEvent("attachments-updated"))
+                  }
+                />
                 <AttachmentList problemId={problem.id} nodeId={selectedNode.id} />
               </CardContent>
             </Card>
@@ -336,7 +449,10 @@ export default function ProblemWorkspacePage() {
             </div>
             <div className="space-y-1">
               <h4 className="font-semibold text-sm">No node selected</h4>
-              <p className="text-xs text-muted-foreground/70 leading-relaxed">Select a node from the decomposition tree to view its solutions, discussion, and attachments.</p>
+              <p className="text-xs text-muted-foreground/70 leading-relaxed">
+                Select a node from the decomposition tree to view its solutions, discussion, and
+                attachments.
+              </p>
             </div>
           </div>
         )}

@@ -43,7 +43,9 @@ export default async function BillingPage() {
     <div className="p-5 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6 animate-fade-in">
       <div className="space-y-1">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Billing & Credits</h1>
-        <p className="text-sm text-muted-foreground/70">Manage your plan, AI credits, and transactions</p>
+        <p className="text-sm text-muted-foreground/70">
+          Manage your plan, AI credits, and transactions
+        </p>
       </div>
 
       {/* Plan Card */}
@@ -57,7 +59,9 @@ export default async function BillingPage() {
               <div>
                 <CardTitle className="text-base flex items-center gap-2">
                   {tier} Plan
-                  <Badge variant="secondary" className="text-[10px]">{subscription?.status ?? "ACTIVE"}</Badge>
+                  <Badge variant="secondary" className="text-[10px]">
+                    {subscription?.status ?? "ACTIVE"}
+                  </Badge>
                 </CardTitle>
                 <CardDescription>
                   {tier === "FREE" && `${FREE_MONTHLY_GRANT} free AI credits per month`}
@@ -74,7 +78,9 @@ export default async function BillingPage() {
               )}
               {(tier === "PRO" || tier === "ENTERPRISE") && subscription?.stripeCustomerId && (
                 <form action="/api/stripe/portal" method="POST">
-                  <Button type="submit" variant="outline" size="sm">Manage</Button>
+                  <Button type="submit" variant="outline" size="sm">
+                    Manage
+                  </Button>
                 </form>
               )}
             </div>
@@ -82,10 +88,11 @@ export default async function BillingPage() {
         </CardHeader>
         {subscription?.currentPeriodEnd && (
           <CardContent className="text-sm text-muted-foreground/70 pt-0">
-            {subscription.cancelAtPeriodEnd
-              ? <p>Ends {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
-              : <p>Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
-            }
+            {subscription.cancelAtPeriodEnd ? (
+              <p>Ends {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+            ) : (
+              <p>Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+            )}
           </CardContent>
         )}
       </Card>
@@ -101,8 +108,9 @@ export default async function BillingPage() {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              You hit your $5 monthly AI cap on {new Date(monthlyBudget.blockedAt).toLocaleDateString()}.
-              AI requests will resume next month, or upgrade to Enterprise.
+              You hit your $5 monthly AI cap on{" "}
+              {new Date(monthlyBudget.blockedAt).toLocaleDateString()}. AI requests will resume next
+              month, or upgrade to Enterprise.
             </CardDescription>
           </CardContent>
         </Card>
@@ -164,7 +172,9 @@ export default async function BillingPage() {
         </CardHeader>
         <CardContent className="pt-3">
           {recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground/60 py-4 text-center">No transactions yet.</p>
+            <p className="text-sm text-muted-foreground/60 py-4 text-center">
+              No transactions yet.
+            </p>
           ) : (
             <div className="divide-y divide-border/20">
               {recent.map((t) => (
@@ -175,8 +185,15 @@ export default async function BillingPage() {
                       {new Date(t.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  <span className={t.amount >= 0 ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-muted-foreground font-semibold"}>
-                    {t.amount >= 0 ? "+" : ""}{t.amount}
+                  <span
+                    className={
+                      t.amount >= 0
+                        ? "text-emerald-600 dark:text-emerald-400 font-semibold"
+                        : "text-muted-foreground font-semibold"
+                    }
+                  >
+                    {t.amount >= 0 ? "+" : ""}
+                    {t.amount}
                   </span>
                 </div>
               ))}

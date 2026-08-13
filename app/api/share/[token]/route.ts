@@ -2,10 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // GET /api/share/[token] - Public route to get shared problem
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ token: string }> }
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   try {
     const { token } = await params;
 
@@ -61,9 +58,6 @@ export async function GET(
     });
   } catch (error) {
     console.error("Error fetching shared problem:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch shared problem" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch shared problem" }, { status: 500 });
   }
 }

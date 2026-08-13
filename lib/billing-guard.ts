@@ -97,9 +97,10 @@ export async function chargeAi(params: {
 
 // Standardized HTTP response shape for callers that don't want to switch on
 // the discriminant themselves. Returns null on success.
-export function chargeErrorResponse(
-  result: ChargeFail
-): { status: number; body: Record<string, unknown> } {
+export function chargeErrorResponse(result: ChargeFail): {
+  status: number;
+  body: Record<string, unknown>;
+} {
   if (result.reason === "insufficient_credits") {
     return {
       status: 402,

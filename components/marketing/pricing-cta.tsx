@@ -81,9 +81,7 @@ export function PricingCta({ plans, isLoggedIn, freeCtaVariant = "control" }: Pr
           aria-checked={annual}
           onClick={() => setAnnual((v) => !v)}
           className={`relative inline-flex h-7.5 w-14.5 items-center rounded-full transition-all duration-300 shadow-inner border border-border/40 cursor-pointer ${
-            annual
-              ? "bg-gradient-to-r from-indigo-500 to-indigo-600"
-              : "bg-muted"
+            annual ? "bg-gradient-to-r from-indigo-500 to-indigo-600" : "bg-muted"
           }`}
         >
           <span
@@ -134,7 +132,9 @@ export function PricingCta({ plans, isLoggedIn, freeCtaVariant = "control" }: Pr
               )}
 
               <CardHeader className="pb-4">
-                <CardTitle className="text-xl font-bold font-mono tracking-tight">{plan.name}</CardTitle>
+                <CardTitle className="text-xl font-bold font-mono tracking-tight">
+                  {plan.name}
+                </CardTitle>
                 <CardDescription className="text-xs min-h-[32px] text-muted-foreground">
                   {plan.description}
                 </CardDescription>

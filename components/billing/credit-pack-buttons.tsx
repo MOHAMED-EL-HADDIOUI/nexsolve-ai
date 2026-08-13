@@ -53,14 +53,10 @@ export function CreditPackButtons({ packs }: { packs: Pack[] }) {
               ${(p.priceCents / 100).toFixed(2)}
               <span className="text-sm font-normal text-muted-foreground">
                 {" "}
-                · ${((p.priceCents / 100) / p.credits).toFixed(3)}/credit
+                · ${(p.priceCents / 100 / p.credits).toFixed(3)}/credit
               </span>
             </p>
-            <Button
-              className="w-full"
-              onClick={() => purchase(p.id)}
-              disabled={pending !== null}
-            >
+            <Button className="w-full" onClick={() => purchase(p.id)} disabled={pending !== null}>
               {pending === p.id ? "Redirecting..." : "Buy"}
             </Button>
           </CardContent>

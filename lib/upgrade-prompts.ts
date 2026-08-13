@@ -81,7 +81,7 @@ export const UPGRADE_PROMPTS: Record<UpgradePromptId, UpgradePrompt> = {
   ai_chat: {
     id: "ai_chat",
     title: "Refine with AI",
-    body: "Iterative AI chat (\"make it more specific\", \"add risks\", etc.) is a Pro feature.",
+    body: 'Iterative AI chat ("make it more specific", "add risks", etc.) is a Pro feature.',
     requiredTier: "PRO",
     eventName: "upgrade_prompt_chat",
   },

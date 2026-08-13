@@ -23,10 +23,7 @@ async function requireAdmin(): Promise<{ ok: true } | NextResponse> {
   return { ok: true };
 }
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin();
   if (guard instanceof NextResponse) return guard;
 
@@ -43,9 +40,10 @@ export async function POST(
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
   // Extend from whichever is later — current trialExtendedUntil or now.
-  const base = target.trialExtendedUntil && target.trialExtendedUntil > new Date()
-    ? target.trialExtendedUntil
-    : new Date();
+  const base =
+    target.trialExtendedUntil && target.trialExtendedUntil > new Date()
+      ? target.trialExtendedUntil
+      : new Date();
   const newUntil = new Date(base.getTime() + parsed.data.days * 86_400_000);
 
   const updated = await prisma.user.update({

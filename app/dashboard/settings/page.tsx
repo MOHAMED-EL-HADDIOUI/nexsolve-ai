@@ -33,10 +33,12 @@ export default async function SettingsPage() {
     }),
   ]);
 
-  const maskedUser = user ? {
-    ...user,
-    customApiKey: user.customApiKey ? "••••••••••••••••" : null,
-  } : null;
+  const maskedUser = user
+    ? {
+        ...user,
+        customApiKey: user.customApiKey ? "••••••••••••••••" : null,
+      }
+    : null;
 
   const tier = subscription?.tier || "FREE";
   const status = subscription?.status || "ACTIVE";
@@ -64,11 +66,15 @@ export default async function SettingsPage() {
         <CardContent className="space-y-4 pt-3">
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="p-3.5 rounded-lg bg-muted/30 border border-border/20">
-              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">Name</p>
+              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">
+                Name
+              </p>
               <p className="text-sm font-medium">{session.user.name || "Not set"}</p>
             </div>
             <div className="p-3.5 rounded-lg bg-muted/30 border border-border/20">
-              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">Email</p>
+              <p className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-1">
+                Email
+              </p>
               <p className="text-sm font-medium">{session.user.email}</p>
             </div>
           </div>
@@ -96,7 +102,12 @@ export default async function SettingsPage() {
             <div>
               <div className="flex items-center gap-2.5 mb-1">
                 <span className="text-lg font-bold">{tier} Plan</span>
-                <Badge variant={status === "ACTIVE" ? "default" : "secondary"} className="text-[10px]">{status}</Badge>
+                <Badge
+                  variant={status === "ACTIVE" ? "default" : "secondary"}
+                  className="text-[10px]"
+                >
+                  {status}
+                </Badge>
               </div>
               <p className="text-sm text-muted-foreground/70">
                 {tier === "FREE" && "3 problems per month"}
@@ -112,7 +123,9 @@ export default async function SettingsPage() {
               )}
               {(tier === "PRO" || tier === "ENTERPRISE") && subscription?.stripeCustomerId && (
                 <form action="/api/stripe/portal" method="POST">
-                  <Button type="submit" variant="outline" size="sm">Manage Subscription</Button>
+                  <Button type="submit" variant="outline" size="sm">
+                    Manage Subscription
+                  </Button>
                 </form>
               )}
             </div>
@@ -121,9 +134,14 @@ export default async function SettingsPage() {
           {subscription?.currentPeriodEnd && (
             <div className="text-sm text-muted-foreground/70 px-3.5">
               {subscription.cancelAtPeriodEnd ? (
-                <p>Your subscription will end on {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+                <p>
+                  Your subscription will end on{" "}
+                  {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
+                </p>
               ) : (
-                <p>Next billing date: {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+                <p>
+                  Next billing date: {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
+                </p>
               )}
             </div>
           )}

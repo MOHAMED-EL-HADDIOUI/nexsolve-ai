@@ -5,10 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
-import {
-  Loader2, Plus,
-  Search, ArrowRight, FolderOpen,
-} from "lucide-react";
+import { Loader2, Plus, Search, ArrowRight, FolderOpen } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 interface Problem {
@@ -29,10 +26,26 @@ const STATUS_FILTERS = [
 ];
 
 const STATUS_STYLES: Record<string, { text: string; bg: string; dot: string }> = {
-  SOLVED: { text: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-100/80 dark:bg-emerald-950/30 border-emerald-500/15", dot: "bg-emerald-500" },
-  IN_PROGRESS: { text: "text-indigo-600 dark:text-indigo-400", bg: "bg-indigo-100/80 dark:bg-indigo-950/30 border-indigo-500/15", dot: "bg-indigo-500" },
-  DRAFT: { text: "text-slate-600 dark:text-slate-300", bg: "bg-slate-100/80 dark:bg-slate-800/30 border-border/20", dot: "bg-slate-400" },
-  ARCHIVED: { text: "text-amber-600 dark:text-amber-400", bg: "bg-amber-100/80 dark:bg-amber-950/30 border-amber-500/15", dot: "bg-amber-500" },
+  SOLVED: {
+    text: "text-emerald-600 dark:text-emerald-400",
+    bg: "bg-emerald-100/80 dark:bg-emerald-950/30 border-emerald-500/15",
+    dot: "bg-emerald-500",
+  },
+  IN_PROGRESS: {
+    text: "text-indigo-600 dark:text-indigo-400",
+    bg: "bg-indigo-100/80 dark:bg-indigo-950/30 border-indigo-500/15",
+    dot: "bg-indigo-500",
+  },
+  DRAFT: {
+    text: "text-slate-600 dark:text-slate-300",
+    bg: "bg-slate-100/80 dark:bg-slate-800/30 border-border/20",
+    dot: "bg-slate-400",
+  },
+  ARCHIVED: {
+    text: "text-amber-600 dark:text-amber-400",
+    bg: "bg-amber-100/80 dark:bg-amber-950/30 border-amber-500/15",
+    dot: "bg-amber-500",
+  },
 };
 
 export default function ProblemsPage() {
@@ -182,7 +195,11 @@ export default function ProblemsPage() {
           {filtered.map((problem) => {
             const style = STATUS_STYLES[problem.status] ?? STATUS_STYLES.DRAFT;
             return (
-              <Link key={problem.id} href={`/dashboard/problems/${problem.id}`} className="block cursor-pointer group">
+              <Link
+                key={problem.id}
+                href={`/dashboard/problems/${problem.id}`}
+                className="block cursor-pointer group"
+              >
                 <Card className="bg-card/50 border border-border/40 hover:border-primary/20 hover:shadow-sm transition-all duration-200 relative overflow-hidden press-lift">
                   <div className="absolute left-0 inset-y-0 w-0.5 bg-border/60 group-hover:bg-primary/60 transition-colors rounded-r" />
                   <CardContent className="p-4.5 sm:p-5 pl-5 sm:pl-5.5">
@@ -192,7 +209,9 @@ export default function ProblemsPage() {
                           <h3 className="font-semibold text-sm truncate group-hover:text-primary transition-colors">
                             {problem.title}
                           </h3>
-                          <span className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${style.bg} ${style.text}`}>
+                          <span
+                            className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${style.bg} ${style.text}`}
+                          >
                             <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
                             {problem.status.replace("_", " ")}
                           </span>

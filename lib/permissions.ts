@@ -37,17 +37,11 @@ export async function requireTeamPermission(
   if (!allowed) throw new Error("FORBIDDEN");
 }
 
-export async function canUserAccessProblem(
-  userId: string,
-  problemId: string
-): Promise<boolean> {
+export async function canUserAccessProblem(userId: string, problemId: string): Promise<boolean> {
   const problem = await prisma.problem.findFirst({
     where: {
       id: problemId,
-      OR: [
-        { userId },
-        { team: { members: { some: { userId } } } },
-      ],
+      OR: [{ userId }, { team: { members: { some: { userId } } } }],
     },
     select: { id: true },
   });
@@ -76,7 +70,6 @@ export async function canUserCreateProblem(userId: string): Promise<{
   allowed: boolean;
   reason?: string;
 }> {
-
   const tier = await getUserSubscriptionTier(userId);
 
   if (tier !== "FREE") {

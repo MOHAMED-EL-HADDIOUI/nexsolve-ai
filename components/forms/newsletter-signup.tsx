@@ -44,17 +44,11 @@ export function NewsletterSignup() {
           required
           className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/60"
         />
-        <Button
-          type="submit"
-          variant="secondary"
-          disabled={isLoading}
-        >
+        <Button type="submit" variant="secondary" disabled={isLoading}>
           {isLoading ? "Subscribing..." : "Subscribe"}
         </Button>
       </form>
-      <p className="text-xs mt-3 opacity-70">
-        No spam. Unsubscribe anytime.
-      </p>
+      <p className="text-xs mt-3 opacity-70">No spam. Unsubscribe anytime.</p>
     </div>
   );
 }

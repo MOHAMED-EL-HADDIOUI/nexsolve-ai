@@ -62,7 +62,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         teamId: id,
         createdById: session.user.id,
       },
-      select: { id: true, name: true, description: true, promptText: true, category: true, createdAt: true },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        promptText: true,
+        category: true,
+        createdAt: true,
+      },
     });
 
     return NextResponse.json(prompt, { status: 201 });

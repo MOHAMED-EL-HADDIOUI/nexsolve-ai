@@ -55,8 +55,8 @@ if (process.env.NODE_ENV !== "production") globalThis.__memoryCache = cache;
 
 // TTL constants (seconds)
 export const TTL = {
-  SHORT: 60,       // 1 min — rate-limit counters, presence
-  MEDIUM: 300,     // 5 min — user subscriptions, team membership
-  LONG: 1800,      // 30 min — problem trees, templates
-  DAY: 86_400,     // 24 h — static lookups
+  SHORT: 60, // 1 min — rate-limit counters, presence
+  MEDIUM: 300, // 5 min — user subscriptions, team membership
+  LONG: 1800, // 30 min — problem trees, templates
+  DAY: 86_400, // 24 h — static lookups
 } as const;

@@ -87,10 +87,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Error fetching templates:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch templates" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch templates" }, { status: 500 });
   }
 }
 
@@ -111,10 +108,7 @@ export async function POST(req: NextRequest) {
     const tier = subscription?.tier || "FREE";
 
     if (tier === "FREE") {
-      return NextResponse.json(
-        { error: "PRO tier required to create templates" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "PRO tier required to create templates" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -153,9 +147,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(template, { status: 201 });
   } catch (error) {
     console.error("Error creating template:", error);
-    return NextResponse.json(
-      { error: "Failed to create template" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create template" }, { status: 500 });
   }
 }

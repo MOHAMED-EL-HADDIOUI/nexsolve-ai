@@ -5,10 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { del } from "@vercel/blob";
 
 // DELETE /api/attachments/[id] - Delete attachment
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -27,10 +24,7 @@ export async function DELETE(
     });
 
     if (!attachment) {
-      return NextResponse.json(
-        { error: "Attachment not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Attachment not found" }, { status: 404 });
     }
 
     // Verify user has permission to delete
@@ -76,9 +70,6 @@ export async function DELETE(
     return NextResponse.json({ success: true, id });
   } catch (error) {
     console.error("Error deleting attachment:", error);
-    return NextResponse.json(
-      { error: "Failed to delete attachment" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to delete attachment" }, { status: 500 });
   }
 }

@@ -6,10 +6,7 @@ import { z } from "zod";
 
 const addTagSchema = z.object({ tagId: z.string() });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -21,7 +18,8 @@ export async function POST(
     if (!problem) return NextResponse.json({ error: "Problem not found" }, { status: 404 });
 
     const parsed = addTagSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     await prisma.problemTag.upsert({
       where: { problemId_tagId: { problemId: id, tagId: parsed.data.tagId } },

@@ -26,8 +26,7 @@ export async function POST(req: NextRequest) {
   }
 
   const auth = req.headers.get("authorization") ?? "";
-  const isInternal =
-    process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`;
+  const isInternal = process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`;
 
   if (!isInternal) {
     const session = await getServerSession(authOptions);

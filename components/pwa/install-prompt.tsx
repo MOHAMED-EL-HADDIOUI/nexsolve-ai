@@ -68,7 +68,10 @@ export function InstallPrompt() {
           </Button>
         </div>
       </div>
-      <button onClick={handleDismiss} className="text-muted-foreground hover:text-foreground shrink-0">
+      <button
+        onClick={handleDismiss}
+        className="text-muted-foreground hover:text-foreground shrink-0"
+      >
         <X className="h-4 w-4" />
       </button>
     </div>

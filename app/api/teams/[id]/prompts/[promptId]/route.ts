@@ -38,7 +38,14 @@ export async function PATCH(
     const updated = await prisma.customPrompt.update({
       where: { id: promptId },
       data: parsed.data,
-      select: { id: true, name: true, description: true, promptText: true, category: true, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        promptText: true,
+        category: true,
+        isActive: true,
+      },
     });
 
     return NextResponse.json(updated);

@@ -4,10 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 // POST /api/templates/[id]/use - Instantiate template as a new problem
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -23,10 +20,7 @@ export async function POST(
     });
 
     if (!template) {
-      return NextResponse.json(
-        { error: "Template not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Template not found" }, { status: 404 });
     }
 
     // Check subscription limits for FREE tier
@@ -87,9 +81,6 @@ export async function POST(
     return NextResponse.json(problem, { status: 201 });
   } catch (error) {
     console.error("Error using template:", error);
-    return NextResponse.json(
-      { error: "Failed to create problem from template" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create problem from template" }, { status: 500 });
   }
 }

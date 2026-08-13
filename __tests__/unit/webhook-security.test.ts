@@ -40,14 +40,12 @@ describe("validateSafeOutboundUrl", () => {
 
   describe("cloud metadata blocking", () => {
     it("blocks cloud metadata endpoint 169.254.169.254", () => {
-      expect(() =>
-        validateSafeOutboundUrl("http://169.254.169.254/latest/meta-data/"),
-      ).toThrow();
+      expect(() => validateSafeOutboundUrl("http://169.254.169.254/latest/meta-data/")).toThrow();
     });
 
     it("blocks metadata.google.internal", () => {
       expect(() =>
-        validateSafeOutboundUrl("http://metadata.google.internal/computeMetadata/v1/"),
+        validateSafeOutboundUrl("http://metadata.google.internal/computeMetadata/v1/")
       ).toThrow();
     });
   });
@@ -64,15 +62,13 @@ describe("validateSafeOutboundUrl", () => {
 
   describe("credentials in URL", () => {
     it("throws when URL contains username", () => {
-      expect(() =>
-        validateSafeOutboundUrl("https://user@example.com/hook"),
-      ).toThrow("credentials");
+      expect(() => validateSafeOutboundUrl("https://user@example.com/hook")).toThrow("credentials");
     });
 
     it("throws when URL contains username and password", () => {
-      expect(() =>
-        validateSafeOutboundUrl("https://user:pass@example.com/hook"),
-      ).toThrow("credentials");
+      expect(() => validateSafeOutboundUrl("https://user:pass@example.com/hook")).toThrow(
+        "credentials"
+      );
     });
   });
 

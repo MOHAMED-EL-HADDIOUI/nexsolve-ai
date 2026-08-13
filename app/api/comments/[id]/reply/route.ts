@@ -60,10 +60,7 @@ async function createMentionNotifications(
 }
 
 // POST /api/comments/[id]/reply - Reply to a comment
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -94,17 +91,11 @@ export async function POST(
     });
 
     if (!parentComment) {
-      return NextResponse.json(
-        { error: "Parent comment not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Parent comment not found" }, { status: 404 });
     }
 
     if (parentComment.deletedAt) {
-      return NextResponse.json(
-        { error: "Cannot reply to deleted comment" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Cannot reply to deleted comment" }, { status: 400 });
     }
 
     // Verify user has access to the problem
@@ -127,10 +118,7 @@ export async function POST(
     });
 
     if (!problem) {
-      return NextResponse.json(
-        { error: "Problem not found or access denied" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Problem not found or access denied" }, { status: 404 });
     }
 
     // Create the reply
@@ -156,12 +144,7 @@ export async function POST(
 
     // Parse and create mentions
     const mentions = parseMentions(content);
-    await createMentionNotifications(
-      reply.id,
-      mentions,
-      session.user.id,
-      parentComment.problemId
-    );
+    await createMentionNotifications(reply.id, mentions, session.user.id, parentComment.problemId);
 
     // Notify the parent comment author
     if (parentComment.userId !== session.user.id) {
@@ -179,9 +162,6 @@ export async function POST(
     return NextResponse.json(reply, { status: 201 });
   } catch (error) {
     console.error("Error creating reply:", error);
-    return NextResponse.json(
-      { error: "Failed to create reply" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create reply" }, { status: 500 });
   }
 }

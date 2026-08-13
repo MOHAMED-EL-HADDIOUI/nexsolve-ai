@@ -69,9 +69,7 @@ export function ActivityTimeline({ problemId }: ActivityTimelineProps) {
           <div key={log.id} className="flex items-start gap-3 text-sm">
             <Avatar className="h-6 w-6 shrink-0 mt-0.5">
               <AvatarImage src={log.user.image ?? undefined} />
-              <AvatarFallback className="text-xs">
-                {log.user.name?.[0] ?? "?"}
-              </AvatarFallback>
+              <AvatarFallback className="text-xs">{log.user.name?.[0] ?? "?"}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-foreground">
@@ -80,11 +78,9 @@ export function ActivityTimeline({ problemId }: ActivityTimelineProps) {
                 {log.type === "status_changed" && meta?.nodeTitle && (
                   <>
                     {" "}
-                    on <span className="font-medium">{meta.nodeTitle}</span>
-                    {" "}
+                    on <span className="font-medium">{meta.nodeTitle}</span>{" "}
                     <span className="text-muted-foreground">
-                      ({getStatusLabel(meta.previousStatus)} →{" "}
-                      {getStatusLabel(meta.newStatus)})
+                      ({getStatusLabel(meta.previousStatus)} → {getStatusLabel(meta.newStatus)})
                     </span>
                   </>
                 )}

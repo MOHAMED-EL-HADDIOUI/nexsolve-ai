@@ -29,9 +29,7 @@ export function SettingsNav() {
               href={tab.href}
               className={cn(
                 "shrink-0 px-3.5 py-3 text-xs sm:text-sm font-medium transition-all duration-200 relative whitespace-nowrap",
-                isActive
-                  ? "text-foreground"
-                  : "text-muted-foreground/60 hover:text-foreground"
+                isActive ? "text-foreground" : "text-muted-foreground/60 hover:text-foreground"
               )}
             >
               {tab.label}

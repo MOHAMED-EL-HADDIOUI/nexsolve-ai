@@ -3,7 +3,11 @@
 // Set POSTHOG_API_KEY and POSTHOG_HOST in .env
 
 interface PostHogClient {
-  capture: (event: { distinctId: string; event: string; properties?: Record<string, unknown> }) => void;
+  capture: (event: {
+    distinctId: string;
+    event: string;
+    properties?: Record<string, unknown>;
+  }) => void;
 }
 
 let _client: PostHogClient | null = null;

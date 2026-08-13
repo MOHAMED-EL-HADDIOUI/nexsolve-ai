@@ -4,7 +4,6 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { calculateStreak } from "@/lib/analytics";
 
-
 function buildChart(events: { createdAt: Date }[], days = 30) {
   const now = new Date();
   const result: { date: string; count: number }[] = [];
@@ -64,7 +63,11 @@ export async function GET(_req: NextRequest) {
         take: 60,
       }),
       prisma.activityLog.count({
-        where: { userId, type: "status_changed", metadata: { path: ["newStatus"], equals: "COMPLETED" } },
+        where: {
+          userId,
+          type: "status_changed",
+          metadata: { path: ["newStatus"], equals: "COMPLETED" },
+        },
       }),
     ]);
 

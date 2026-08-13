@@ -16,7 +16,8 @@ export default async function IntegrationsPage() {
   });
 
   const serialized = integrations.map((i) => ({
-    ...i, provider: i.provider as string,
+    ...i,
+    provider: i.provider as string,
     metadata: i.metadata as Record<string, unknown>,
     createdAt: i.createdAt.toISOString(),
   }));
@@ -29,7 +30,9 @@ export default async function IntegrationsPage() {
         </div>
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Integrations</h1>
-          <p className="text-sm text-muted-foreground/70">Connect NexSolve AI with your favorite tools</p>
+          <p className="text-sm text-muted-foreground/70">
+            Connect NexSolve AI with your favorite tools
+          </p>
         </div>
       </div>
       <Suspense>

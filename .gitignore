@@ -17,6 +17,10 @@ test-results/
 out/
 build/
 dist/
+stats.html
+
+# Turbopack
+.turbo/
 
 # TypeScript
 *.tsbuildinfo
@@ -24,8 +28,13 @@ next-env.d.ts
 
 # Environment variables
 .env
+.env.local
 .env*.local
 .env.production
+.env.*
+!.env.example
+.envrc
+*.pem
 
 # Logs
 *.log
@@ -80,7 +89,4 @@ temp/
 # AI/Agent files
 .agent/
 .claude/
-
-# Unused directories
-src/
-config/
+.cursor/

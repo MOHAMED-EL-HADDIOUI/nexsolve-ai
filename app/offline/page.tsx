@@ -15,11 +15,7 @@ export default function OfflinePage() {
           NexSolve AI needs an internet connection to work. Please check your network and try again.
         </p>
       </div>
-      <Button
-        onClick={() => window.location.reload()}
-        className="cursor-pointer gap-2"
-        size="lg"
-      >
+      <Button onClick={() => window.location.reload()} className="cursor-pointer gap-2" size="lg">
         <RefreshCw className="h-4 w-4" />
         Try Again
       </Button>

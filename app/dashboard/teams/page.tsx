@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +50,11 @@ export default function TeamsPage() {
       setDialogOpen(false);
       toast({ title: "Team created", description: `${data.name} is ready` });
     } catch (err: unknown) {
-      toast({ title: "Error", description: err instanceof Error ? err.message : "Failed", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed",
+        variant: "destructive",
+      });
     } finally {
       setIsCreating(false);
     }
@@ -68,7 +76,9 @@ export default function TeamsPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Teams</h1>
-          <p className="text-sm text-muted-foreground/70 mt-1">Collaborate on problems with your team</p>
+          <p className="text-sm text-muted-foreground/70 mt-1">
+            Collaborate on problems with your team
+          </p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
@@ -83,7 +93,9 @@ export default function TeamsPage() {
             </DialogHeader>
             <form onSubmit={createTeam} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="team-name" className="text-xs font-semibold">Team name</Label>
+                <Label htmlFor="team-name" className="text-xs font-semibold">
+                  Team name
+                </Label>
                 <Input
                   id="team-name"
                   placeholder="e.g. Product Team"
@@ -93,7 +105,11 @@ export default function TeamsPage() {
                   className="h-11 border-border/60 focus:border-primary"
                 />
               </div>
-              <Button type="submit" className="w-full h-10" disabled={isCreating || !newTeamName.trim()}>
+              <Button
+                type="submit"
+                className="w-full h-10"
+                disabled={isCreating || !newTeamName.trim()}
+              >
                 {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create Team
               </Button>
@@ -125,7 +141,11 @@ export default function TeamsPage() {
           {teams.map((team) => {
             const myRole = team.members.find((m) => m.user)?.role ?? "VIEWER";
             return (
-              <Link key={team.id} href={`/dashboard/teams/${team.id}`} className="block cursor-pointer group">
+              <Link
+                key={team.id}
+                href={`/dashboard/teams/${team.id}`}
+                className="block cursor-pointer group"
+              >
                 <Card className="bg-card/50 border border-border/40 hover:border-primary/20 hover:shadow-sm transition-all duration-200 relative overflow-hidden press-lift">
                   <CardHeader className="pb-3 pt-5 px-5">
                     <div className="flex items-center justify-between">

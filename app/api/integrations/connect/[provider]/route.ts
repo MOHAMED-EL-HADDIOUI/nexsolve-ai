@@ -4,10 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { isValidProvider, OAUTH_CONFIGS, ProviderSlug } from "@/lib/integrations/providers";
 import { createOAuthState } from "@/lib/integrations/oauth-state";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ provider: string }> }
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

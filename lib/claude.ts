@@ -106,9 +106,7 @@ function getOpenAIConfig(userConfig?: UserAIConfig, provider?: string) {
   const configuredBaseURL =
     userConfig?.customApiUrl ||
     (provider === "openai-compatible" ? process.env.OPENAI_BASE_URL : undefined);
-  const baseURL = configuredBaseURL
-    ? validateSafeOutboundUrl(configuredBaseURL)
-    : undefined;
+  const baseURL = configuredBaseURL ? validateSafeOutboundUrl(configuredBaseURL) : undefined;
   return { apiKey, model, baseURL };
 }
 
@@ -201,7 +199,11 @@ async function sendMessageForProvider(
 
     // Check finish reason — Gemini can silently block responses due to safety filters
     const candidate = response.candidates?.[0];
-    if (candidate?.finishReason && candidate.finishReason !== "STOP" && candidate.finishReason !== "MAX_TOKENS") {
+    if (
+      candidate?.finishReason &&
+      candidate.finishReason !== "STOP" &&
+      candidate.finishReason !== "MAX_TOKENS"
+    ) {
       console.warn("[google] Response blocked", {
         finishReason: candidate.finishReason,
         safetyRatings: candidate.safetyRatings,
@@ -258,10 +260,13 @@ export async function sendClaudeMessage(
           `[ai-fallback] Primary provider "${provider}" exhausted. Trying fallback "${fallback}".`
         );
         try {
-          return await withRetry(() => sendMessageForProvider(fallback, messages, systemPrompt, undefined, operation), {
-            maxAttempts: 2,
-            label: `fallback:${fallback}`,
-          });
+          return await withRetry(
+            () => sendMessageForProvider(fallback, messages, systemPrompt, undefined, operation),
+            {
+              maxAttempts: 2,
+              label: `fallback:${fallback}`,
+            }
+          );
         } catch (fallbackError) {
           console.error("AI API error (fallback also failed):", fallbackError);
         }

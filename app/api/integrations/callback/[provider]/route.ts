@@ -4,14 +4,13 @@ import { encrypt } from "@/lib/encryption";
 import { isValidProvider, OAUTH_CONFIGS, ProviderSlug } from "@/lib/integrations/providers";
 import { verifyOAuthState } from "@/lib/integrations/oauth-state";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ provider: string }> }
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider: providerParam } = await params;
   const provider = providerParam as ProviderSlug;
   if (!isValidProvider(provider) || provider === "zapier") {
-    return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/settings/integrations?error=invalid_provider`);
+    return NextResponse.redirect(
+      `${process.env.NEXTAUTH_URL}/settings/integrations?error=invalid_provider`
+    );
   }
 
   const { searchParams } = new URL(req.url);
@@ -51,7 +50,9 @@ export async function GET(
         Accept: "application/json",
         // Notion uses Basic auth
         ...(provider === "notion"
-          ? { Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}` }
+          ? {
+              Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+            }
           : {}),
       },
       body: new URLSearchParams({

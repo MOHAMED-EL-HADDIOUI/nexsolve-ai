@@ -3,10 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -14,7 +11,16 @@ export async function GET(
 
     const job = await prisma.job.findFirst({
       where: { id, userId: session.user.id },
-      select: { id: true, type: true, status: true, result: true, error: true, createdAt: true, startedAt: true, completedAt: true },
+      select: {
+        id: true,
+        type: true,
+        status: true,
+        result: true,
+        error: true,
+        createdAt: true,
+        startedAt: true,
+        completedAt: true,
+      },
     });
 
     if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });

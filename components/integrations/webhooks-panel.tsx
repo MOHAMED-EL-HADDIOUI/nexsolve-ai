@@ -94,7 +94,9 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
       });
       if (!res.ok) throw new Error("Failed to update");
       const updated = await res.json();
-      setWebhooks((prev) => prev.map((w) => (w.id === webhook.id ? { ...w, active: updated.active } : w)));
+      setWebhooks((prev) =>
+        prev.map((w) => (w.id === webhook.id ? { ...w, active: updated.active } : w))
+      );
     } catch {
       toast({ title: "Failed to update webhook", variant: "destructive" });
     }
@@ -129,12 +131,7 @@ export function WebhooksPanel({ initialWebhooks }: WebhooksPanelProps) {
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mt-2"
-              onClick={() => setNewSecret(null)}
-            >
+            <Button variant="ghost" size="sm" className="mt-2" onClick={() => setNewSecret(null)}>
               I have saved the secret
             </Button>
           </CardContent>

@@ -50,7 +50,10 @@ export async function setUserContext(user: {
   } catch {}
 }
 
-export async function addBreadcrumb(message: string, data?: Record<string, unknown>): Promise<void> {
+export async function addBreadcrumb(
+  message: string,
+  data?: Record<string, unknown>
+): Promise<void> {
   const sentry = await getSentry();
   if (!sentry) return;
   try {

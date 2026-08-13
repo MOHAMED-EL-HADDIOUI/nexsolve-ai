@@ -63,14 +63,11 @@ export function NodeStatusBadge({
     setIsUpdating(true);
 
     try {
-      const res = await fetch(
-        `/api/problems/${problemId}/nodes/${nodeId}/status`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: newStatus }),
-        }
-      );
+      const res = await fetch(`/api/problems/${problemId}/nodes/${nodeId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
 
       if (!res.ok) throw new Error("Failed to update status");
 

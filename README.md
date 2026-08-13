@@ -19,27 +19,32 @@
 ## ✨ Features
 
 ### 🧠 Core Features
+
 - **AI Problem Decomposition** - Claude AI automatically breaks down complex problems into structured sub-problems
 - **Smart Solutions** - Generate AI-powered solutions for each problem node
 - **Interactive Problem Trees** - Visual tree structure for navigating complex problems
 
 ### 👥 Collaboration
+
 - **Team Collaboration** - Invite teammates with role-based access (Owner, Editor, Viewer)
 - **Real-time Presence** - See who's working on problems in real-time
 - **Comments & Mentions** - Discuss solutions with @mentions
 
 ### 📊 Analytics & Tracking
+
 - **Analytics Dashboard** - Track problem-solving progress and metrics
 - **Activity Timeline** - View history of changes and solutions
 - **Progress Tracking** - Monitor completion status across problem nodes
 
 ### 💼 Business Features
+
 - **Subscription Tiers** - Free, Pro, and Enterprise plans with Stripe integration
 - **API Access** - RESTful API for integrations (Enterprise)
 - **Webhooks** - Event notifications for external systems
 - **File Attachments** - Upload and attach files to problems
 
 ### 🎨 User Experience
+
 - **Dark/Light Mode** - Full theme support with system detection
 - **Responsive Design** - Optimized for mobile, tablet, and desktop
 - **PWA Support** - Install as a progressive web app
@@ -123,6 +128,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## Project Structure
 
 **Overview:**
+
 ```
 nexsolve-ai/
 ├── app/                    # Next.js App Router (pages & API routes)
@@ -138,6 +144,7 @@ nexsolve-ai/
 ## Database Schema
 
 Key models:
+
 - **User** - User accounts with authentication
 - **Problem** - Main problem entities with tree structure
 - **Solution** - AI-generated solutions for problem nodes
@@ -150,10 +157,12 @@ Key models:
 ## API Endpoints
 
 ### Authentication
+
 - `POST /api/auth/register` - Create new account
 - `POST /api/auth/[...nextauth]` - NextAuth handlers
 
 ### Problems
+
 - `GET /api/problems` - List user's problems
 - `POST /api/problems` - Create & decompose new problem
 - `GET /api/problems/[id]` - Get problem details
@@ -161,10 +170,12 @@ Key models:
 - `DELETE /api/problems/[id]` - Delete problem
 
 ### Solutions
+
 - `POST /api/problems/[id]/solutions` - Generate AI solution
 - `GET /api/problems/[id]/solutions` - Get solutions for node
 
 ### Stripe
+
 - `POST /api/stripe/checkout` - Create checkout session
 - `POST /api/stripe/webhook` - Handle Stripe webhooks
 

@@ -68,7 +68,9 @@ export function IntegrationCard({
           <div className="flex items-center gap-2">
             <CardTitle className="text-base">{label}</CardTitle>
             {integration?.active && (
-              <Badge variant="default" className="text-xs">Connected</Badge>
+              <Badge variant="default" className="text-xs">
+                Connected
+              </Badge>
             )}
           </div>
           <CardDescription className="text-xs mt-0.5">
@@ -82,12 +84,7 @@ export function IntegrationCard({
             <p className="text-xs text-muted-foreground">
               Since {new Date(integration.createdAt).toLocaleDateString()}
             </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDisconnect}
-              disabled={loading}
-            >
+            <Button variant="outline" size="sm" onClick={handleDisconnect} disabled={loading}>
               Disconnect
             </Button>
           </div>

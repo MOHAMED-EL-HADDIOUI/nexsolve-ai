@@ -1,6 +1,6 @@
 // Experiment registry for A/B testing
-// Each variant's `weight` is a fraction of 1.0; weights across an experiment's 
-// variants should sum to 1. The first variant is the fallback/control returned 
+// Each variant's `weight` is a fraction of 1.0; weights across an experiment's
+// variants should sum to 1. The first variant is the fallback/control returned
 // for anonymous users or disabled experiments.
 
 export interface Variant<TId extends string = string> {

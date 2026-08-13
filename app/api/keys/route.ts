@@ -20,11 +20,15 @@ export async function POST(req: NextRequest) {
 
     const tier = await getUserSubscriptionTier(session.user.id);
     if (tier !== "ENTERPRISE") {
-      return NextResponse.json({ error: "API keys require an Enterprise subscription" }, { status: 403 });
+      return NextResponse.json(
+        { error: "API keys require an Enterprise subscription" },
+        { status: 403 }
+      );
     }
 
     const parsed = createSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const rawKey = `nxs_${crypto.randomBytes(32).toString("hex")}`;
     const keyHash = await bcrypt.hash(rawKey, 10);
@@ -39,7 +43,14 @@ export async function POST(req: NextRequest) {
         scopes: parsed.data.scopes,
         expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
       },
-      select: { id: true, name: true, keyPrefix: true, scopes: true, createdAt: true, expiresAt: true },
+      select: {
+        id: true,
+        name: true,
+        keyPrefix: true,
+        scopes: true,
+        createdAt: true,
+        expiresAt: true,
+      },
     });
 
     // Return raw key ONCE — never stored in plaintext

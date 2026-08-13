@@ -57,10 +57,7 @@ export function CommentInput({
 
     // Find the @ symbol position
     const atIndex = textBeforeCursor.lastIndexOf("@");
-    const newText =
-      textBeforeCursor.substring(0, atIndex) +
-      `@${username} ` +
-      textAfterCursor;
+    const newText = textBeforeCursor.substring(0, atIndex) + `@${username} ` + textAfterCursor;
 
     setContent(newText);
     setShowMentions(false);

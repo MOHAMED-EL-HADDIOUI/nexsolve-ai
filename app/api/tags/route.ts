@@ -10,7 +10,10 @@ const createSchema = z.object({
     .min(1)
     .max(30)
     .regex(/^[a-z0-9-]+$/, "Tag name must be lowercase letters, numbers, and hyphens only"),
-  color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .optional(),
 });
 
 export async function GET(_req: NextRequest) {
@@ -36,7 +39,8 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const parsed = createSchema.safeParse(await req.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    if (!parsed.success)
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const tag = await prisma.tag.upsert({
       where: { name: parsed.data.name },

@@ -30,10 +30,7 @@ interface UseRealtimeNodesOptions {
   onSolutionReady?: (event: { nodeId: string }) => void;
 }
 
-export function useRealtimeNodes(
-  problemId: string,
-  options: UseRealtimeNodesOptions = {}
-) {
+export function useRealtimeNodes(problemId: string, options: UseRealtimeNodesOptions = {}) {
   const channelRef = useRef<PusherChannel | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;

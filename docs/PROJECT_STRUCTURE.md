@@ -86,16 +86,19 @@ nexsolve-ai/
 ## Key Directories
 
 ### `/app` - Next.js App Router
+
 - **api/**: Backend API routes (RESTful endpoints)
 - **dashboard/**: Authenticated user interface
 - **auth/**: Authentication pages
 - Marketing pages at root level
 
 ### `/components` - React Components
+
 - **ui/**: Reusable UI components (shadcn/ui)
 - Feature-specific components organized by domain
 
 ### `/lib` - Core Business Logic
+
 - AI provider abstraction
 - Authentication & authorization
 - Billing & subscription management
@@ -103,11 +106,13 @@ nexsolve-ai/
 - Third-party integrations
 
 ### `/prisma` - Database Layer
+
 - Schema definitions
 - Migrations
 - Seed scripts
 
 ### `/docs` - Documentation
+
 - Comprehensive guides for developers, DevOps, and users
 - API reference
 - Troubleshooting guides

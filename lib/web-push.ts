@@ -51,7 +51,10 @@ async function getClient(): Promise<WebPushModule | null> {
 
 // Send a push to every subscription belonging to userId.
 // Dead subscriptions (410 Gone / 404 Not Found) are pruned.
-export async function pushToUser(userId: string, payload: PushPayload): Promise<{
+export async function pushToUser(
+  userId: string,
+  payload: PushPayload
+): Promise<{
   delivered: number;
   pruned: number;
 }> {
@@ -69,10 +72,7 @@ export async function pushToUser(userId: string, payload: PushPayload): Promise<
     subs.map(async (s) => {
       const keys = s.keys as { p256dh: string; auth: string };
       try {
-        await client.sendNotification(
-          { endpoint: s.endpoint, keys },
-          body
-        );
+        await client.sendNotification({ endpoint: s.endpoint, keys }, body);
         delivered++;
       } catch (err) {
         // 404/410 → subscription is dead; drop it so we don't keep retrying.

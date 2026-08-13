@@ -26,7 +26,9 @@ export function useProblemPresence(problemId: string) {
       channelRef.current = channel;
 
       channel.bind("pusher:subscription_succeeded", (data) => {
-        const members = data as { each: (cb: (member: { id: string; info: Record<string, unknown> }) => void) => void };
+        const members = data as {
+          each: (cb: (member: { id: string; info: Record<string, unknown> }) => void) => void;
+        };
         if (!mounted) return;
         const users: PresenceUser[] = [];
         members.each((member) => {
@@ -44,11 +46,14 @@ export function useProblemPresence(problemId: string) {
         if (!mounted) return;
         setActiveUsers((prev) => {
           if (prev.some((u) => u.id === member.id)) return prev;
-          return [...prev, {
-            id: member.id,
-            name: String(member.info.name ?? ""),
-            image: (member.info.image as string) ?? null,
-          }];
+          return [
+            ...prev,
+            {
+              id: member.id,
+              name: String(member.info.name ?? ""),
+              image: (member.info.image as string) ?? null,
+            },
+          ];
         });
       });
 

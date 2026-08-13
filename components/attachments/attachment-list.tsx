@@ -49,11 +49,7 @@ interface AttachmentListProps {
   onDelete?: () => void;
 }
 
-export function AttachmentList({
-  problemId,
-  nodeId,
-  onDelete,
-}: AttachmentListProps) {
+export function AttachmentList({ problemId, nodeId, onDelete }: AttachmentListProps) {
   const { data: session } = useSession();
   const { toast } = useToast();
   const [attachments, setAttachments] = useState<AttachmentView[]>([]);
@@ -167,11 +163,7 @@ export function AttachmentList({
   }
 
   if (attachments.length === 0) {
-    return (
-      <div className="text-center py-8 text-sm text-muted-foreground">
-        No attachments yet
-      </div>
-    );
+    return <div className="text-center py-8 text-sm text-muted-foreground">No attachments yet</div>;
   }
 
   return (
@@ -182,16 +174,12 @@ export function AttachmentList({
             key={attachment.id}
             className="flex items-start gap-3 p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
           >
-            <div className="flex-shrink-0">
-              {getFileIcon(attachment.mimeType)}
-            </div>
+            <div className="flex-shrink-0">{getFileIcon(attachment.mimeType)}</div>
 
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {attachment.filename}
-                  </p>
+                  <p className="text-sm font-medium truncate">{attachment.filename}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatFileSize(attachment.size)} •{" "}
                     {formatDistanceToNow(new Date(attachment.createdAt), {
@@ -204,12 +192,7 @@ export function AttachmentList({
                 </div>
 
                 <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                    asChild
-                  >
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" asChild>
                     <a
                       href={attachment.url}
                       target="_blank"
@@ -221,17 +204,8 @@ export function AttachmentList({
                   </Button>
 
                   {isImage(attachment.mimeType) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0"
-                      asChild
-                    >
-                      <a
-                        href={attachment.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0" asChild>
+                      <a href={attachment.url} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="h-4 w-4" />
                       </a>
                     </Button>
@@ -272,8 +246,7 @@ export function AttachmentList({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Attachment</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this attachment? This action cannot
-              be undone.
+              Are you sure you want to delete this attachment? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

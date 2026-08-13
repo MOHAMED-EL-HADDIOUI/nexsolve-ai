@@ -18,11 +18,7 @@ interface MentionAutocompleteProps {
   onClose: () => void;
 }
 
-export function MentionAutocomplete({
-  query,
-  onSelect,
-  onClose,
-}: MentionAutocompleteProps) {
+export function MentionAutocomplete({ query, onSelect, onClose }: MentionAutocompleteProps) {
   const { data: session } = useSession();
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,8 +42,7 @@ export function MentionAutocomplete({
         },
       ].filter(
         (user) =>
-          user.name?.toLowerCase().includes(query.toLowerCase()) &&
-          user.id !== session?.user?.id
+          user.name?.toLowerCase().includes(query.toLowerCase()) && user.id !== session?.user?.id
       );
 
       setUsers(mockUsers);

@@ -2,10 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Search, FolderOpen, Loader2 } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/use-debounce";
@@ -103,7 +100,10 @@ export function CommandPalette() {
               className="border-0 focus-visible:ring-0 p-0 h-auto text-base placeholder:text-muted-foreground"
               placeholder="Search problems..."
               value={query}
-              onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSelectedIdx(0);
+              }}
               onKeyDown={handleKeyDown}
               autoFocus
             />

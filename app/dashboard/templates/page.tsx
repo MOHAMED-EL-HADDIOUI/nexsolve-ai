@@ -12,7 +12,8 @@ export default function TemplatesPage() {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Problem Templates</h1>
         </div>
         <p className="text-sm text-muted-foreground/70">
-          Start with a proven framework. Choose from our library of templates to quickly structure your problem-solving process.
+          Start with a proven framework. Choose from our library of templates to quickly structure
+          your problem-solving process.
         </p>
       </div>
       <TemplateGallery />

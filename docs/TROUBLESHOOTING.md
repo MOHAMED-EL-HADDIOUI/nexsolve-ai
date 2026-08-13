@@ -19,6 +19,7 @@ This guide helps you resolve common issues when developing or deploying NexSolve
 ### `npm install` fails with peer dependency conflicts
 
 **Solution:**
+
 ```bash
 npm install --legacy-peer-deps
 ```
@@ -26,6 +27,7 @@ npm install --legacy-peer-deps
 ### Prisma Client generation fails
 
 **Solution:**
+
 ```bash
 # Clear Prisma cache and regenerate
 rm -rf node_modules/.prisma
@@ -39,11 +41,13 @@ npm run db:generate
 ### "Can't reach database server" error
 
 **Checklist:**
+
 1. Verify PostgreSQL is running:
+
    ```bash
    # Windows
    Get-Service postgresql*
-   
+
    # Linux/Mac
    sudo systemctl status postgresql
    ```
@@ -61,6 +65,7 @@ npm run db:generate
 ### "Table does not exist" errors
 
 **Solution:**
+
 ```bash
 # Push schema to database
 npm run db:push
@@ -72,6 +77,7 @@ npm run db:migrate
 ### Migration conflicts
 
 **Solution:**
+
 ```bash
 # Reset database (WARNING: deletes all data)
 npx prisma migrate reset
@@ -87,7 +93,9 @@ npm run db:push
 ### NextAuth "Configuration" error
 
 **Checklist:**
+
 1. Verify required env vars exist:
+
    ```bash
    NEXTAUTH_URL=http://localhost:3000
    NEXTAUTH_SECRET=<generate with: openssl rand -base64 32>
@@ -98,7 +106,9 @@ npm run db:push
 ### Google OAuth not working
 
 **Checklist:**
+
 1. Verify credentials in `.env`:
+
    ```
    GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=your-secret
@@ -113,6 +123,7 @@ npm run db:push
 ### "Invalid credentials" on sign in
 
 **Solutions:**
+
 - For email/password: Verify password is being hashed correctly (check `lib/auth.ts`)
 - Check database for user record
 - Ensure `password` field exists in User table
@@ -124,14 +135,16 @@ npm run db:push
 ### "Failed to get response from AI" error
 
 **Checklist:**
+
 1. Verify API keys in `.env`:
+
    ```bash
    # For Anthropic (default)
    ANTHROPIC_API_KEY=sk-ant-...
-   
+
    # For OpenAI
    OPENAI_API_KEY=sk-...
-   
+
    # For Google
    GOOGLE_API_KEY=AIzaSy...
    ```
@@ -149,6 +162,7 @@ npm run db:push
 ### Rate limit errors
 
 **Solutions:**
+
 - Check API usage in provider dashboard
 - Implement caching (already done for solutions)
 - Upgrade API plan with provider
@@ -157,6 +171,7 @@ npm run db:push
 ### Custom AI provider connection fails
 
 **Checklist:**
+
 1. Verify `OPENAI_BASE_URL` is accessible
 2. Check URL validation isn't blocking localhost:
    - Set `NODE_ENV=development` to allow localhost URLs
@@ -169,12 +184,15 @@ npm run db:push
 ### "Stripe webhook signature verification failed"
 
 **Solution:**
+
 1. Use Stripe CLI for local development:
+
    ```bash
    stripe listen --forward-to localhost:3000/api/stripe/webhook
    ```
 
 2. Copy webhook signing secret:
+
    ```
    STRIPE_WEBHOOK_SECRET=whsec_...
    ```
@@ -186,6 +204,7 @@ npm run db:push
 ### Subscription not activating after payment
 
 **Checklist:**
+
 1. Check webhook logs in Stripe Dashboard
 2. Verify webhook is receiving events
 3. Check application logs for webhook processing errors
@@ -194,6 +213,7 @@ npm run db:push
 ### Credits not resetting monthly
 
 **Solution:**
+
 1. Verify cron job is configured:
    - Vercel: Add cron trigger in `vercel.json`
    - Check `/api/cron/reset-credits` endpoint
@@ -211,6 +231,7 @@ npm run db:push
 ### Port 3000 already in use
 
 **Solution:**
+
 ```bash
 # Find and kill process
 # Windows
@@ -227,7 +248,9 @@ PORT=3001 npm run dev
 ### Hot reload not working
 
 **Solutions:**
+
 1. Check file watcher limits (Linux):
+
    ```bash
    echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
    sudo sysctl -p
@@ -243,6 +266,7 @@ PORT=3001 npm run dev
 ### Environment variables not loading
 
 **Solutions:**
+
 1. Restart dev server after changing `.env`
 2. Ensure variable names start with `NEXT_PUBLIC_` for client-side access
 3. Check `.env` file is in project root
@@ -255,7 +279,9 @@ PORT=3001 npm run dev
 ### Build fails with "Module not found"
 
 **Solutions:**
+
 1. Clear cache and reinstall:
+
    ```bash
    rm -rf .next node_modules
    npm install
@@ -268,6 +294,7 @@ PORT=3001 npm run dev
 ### Prisma Client errors in production
 
 **Solution:**
+
 ```bash
 # Ensure postinstall script runs in production
 npm run db:generate
@@ -278,7 +305,9 @@ npm run db:generate
 ### Type errors in production build
 
 **Solutions:**
+
 1. Run type check locally:
+
    ```bash
    npx tsc --noEmit
    ```
@@ -289,6 +318,7 @@ npm run db:generate
 ### Vercel deployment issues
 
 **Checklist:**
+
 1. Set all environment variables in Vercel dashboard
 2. Configure build command: `npm run build`
 3. Set output directory: `.next`
@@ -302,7 +332,9 @@ npm run db:generate
 ### Slow API responses
 
 **Solutions:**
+
 1. Check database query performance:
+
    ```bash
    npm run db:studio
    # Review queries and add indexes
@@ -315,7 +347,9 @@ npm run db:generate
 ### High AI costs
 
 **Solutions:**
+
 1. Review AI usage logs:
+
    ```sql
    SELECT * FROM ai_usage_logs ORDER BY created_at DESC LIMIT 100;
    ```
@@ -331,15 +365,17 @@ npm run db:generate
 If you're still experiencing issues:
 
 1. **Check application logs:**
+
    ```bash
    # Development
    # Logs appear in terminal
-   
+
    # Production (Vercel)
    # View logs in Vercel dashboard
    ```
 
 2. **Enable debug mode:**
+
    ```bash
    DEBUG=* npm run dev
    ```

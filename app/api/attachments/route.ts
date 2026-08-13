@@ -88,10 +88,7 @@ export async function GET(req: NextRequest) {
       });
 
       if (!problem) {
-        return NextResponse.json(
-          { error: "Problem not found or access denied" },
-          { status: 404 }
-        );
+        return NextResponse.json({ error: "Problem not found or access denied" }, { status: 404 });
       }
     }
 
@@ -126,9 +123,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Error fetching attachments:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch attachments" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch attachments" }, { status: 500 });
   }
 }

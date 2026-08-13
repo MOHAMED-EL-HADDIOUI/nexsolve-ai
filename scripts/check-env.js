@@ -1,12 +1,7 @@
 // Validates required environment variables before running the app.
 
 const requiredEnvVars = {
-  development: [
-    "DATABASE_URL",
-    "NEXTAUTH_SECRET",
-    "NEXTAUTH_URL",
-    "ANTHROPIC_API_KEY",
-  ],
+  development: ["DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL", "ANTHROPIC_API_KEY"],
   production: [
     "DATABASE_URL",
     "NEXTAUTH_SECRET",

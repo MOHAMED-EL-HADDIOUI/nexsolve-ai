@@ -102,9 +102,7 @@ export function CommentItem({
         className="rounded-lg border border-dashed bg-muted/30 p-4"
         style={{ marginLeft: `${depth * 24}px` }}
       >
-        <p className="text-sm italic text-muted-foreground">
-          This comment has been deleted
-        </p>
+        <p className="text-sm italic text-muted-foreground">This comment has been deleted</p>
       </div>
     );
   }
@@ -114,30 +112,19 @@ export function CommentItem({
       <div className="rounded-lg border bg-card p-4">
         <div className="flex items-start gap-3">
           <Avatar className="h-8 w-8">
-            <AvatarImage
-              src={comment.user.image || undefined}
-              alt={comment.user.name || ""}
-            />
-            <AvatarFallback>
-              {comment.user.name?.charAt(0).toUpperCase() || "?"}
-            </AvatarFallback>
+            <AvatarImage src={comment.user.image || undefined} alt={comment.user.name || ""} />
+            <AvatarFallback>{comment.user.name?.charAt(0).toUpperCase() || "?"}</AvatarFallback>
           </Avatar>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-semibold text-sm">
-                {comment.user.name || "Anonymous"}
-              </span>
+              <span className="font-semibold text-sm">{comment.user.name || "Anonymous"}</span>
               <span className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(comment.createdAt), {
                   addSuffix: true,
                 })}
               </span>
-              {isEdited && (
-                <span className="text-xs text-muted-foreground italic">
-                  (edited)
-                </span>
-              )}
+              {isEdited && <span className="text-xs text-muted-foreground italic">(edited)</span>}
             </div>
 
             {isEditing ? (
@@ -226,8 +213,7 @@ export function CommentItem({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Comment</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this comment? This action cannot be
-              undone.
+              Are you sure you want to delete this comment? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

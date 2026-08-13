@@ -5,10 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { randomBytes } from "crypto";
 
 // POST /api/problems/[id]/share - Generate share token
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -54,18 +51,12 @@ export async function POST(
     });
   } catch (error) {
     console.error("Error creating share link:", error);
-    return NextResponse.json(
-      { error: "Failed to create share link" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create share link" }, { status: 500 });
   }
 }
 
 // DELETE /api/problems/[id]/share - Revoke share token
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -102,9 +93,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error revoking share link:", error);
-    return NextResponse.json(
-      { error: "Failed to revoke share link" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to revoke share link" }, { status: 500 });
   }
 }

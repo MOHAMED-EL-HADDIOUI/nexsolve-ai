@@ -4,8 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
-  Brain, Home, Plus, FolderOpen, Settings, LogOut,
-  BarChart2, Users, LayoutTemplate
+  Brain,
+  Home,
+  Plus,
+  FolderOpen,
+  Settings,
+  LogOut,
+  BarChart2,
+  Users,
+  LayoutTemplate,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,16 +35,17 @@ export function DashboardNav() {
     { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
   ];
 
-  const isActive = (item: typeof navItems[number]) =>
+  const isActive = (item: (typeof navItems)[number]) =>
     item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
-  const initials = session?.user?.name
-    ?.split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2) ?? "U";
+  const initials =
+    session?.user?.name
+      ?.split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) ?? "U";
 
   return (
     <aside className="w-64 border-r border-border/50 bg-card/30 backdrop-blur-sm flex flex-col h-full">
@@ -47,9 +55,7 @@ export function DashboardNav() {
           <div className="p-1.5 rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 group-hover:from-primary/25 group-hover:to-primary/10 transition-all duration-300">
             <Brain className="h-5.5 w-5.5 text-primary" />
           </div>
-          <span className="text-base font-bold tracking-tight">
-            NexSolve AI
-          </span>
+          <span className="text-base font-bold tracking-tight">NexSolve AI</span>
         </Link>
         <CommandPalette />
         <div className="px-2">

@@ -7,10 +7,7 @@ import { prisma } from "@/lib/prisma";
 // Generates a new HMAC signing secret for an existing webhook. The new
 // secret is returned ONCE; existing payloads signed with the old secret
 // won't validate after this call.
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -42,7 +42,7 @@ describe("isRetryableError", () => {
     "returns true for Error with status code %i in the message",
     (code) => {
       expect(isRetryableError(new Error(`HTTP ${code} error`))).toBe(true);
-    },
+    }
   );
 
   it.each([429, 500, 502, 503, 504, 529])(
@@ -50,14 +50,14 @@ describe("isRetryableError", () => {
     (status) => {
       const error = Object.assign(new Error("api error"), { status });
       expect(isRetryableError(error)).toBe(true);
-    },
+    }
   );
 
   it.each(["timeout", "network", "rate limit", "econnreset", "fetch failed"])(
     "returns true for message containing '%s'",
     (keyword) => {
       expect(isRetryableError(new Error(`Connection ${keyword} occurred`))).toBe(true);
-    },
+    }
   );
 
   it("returns false for validation errors", () => {

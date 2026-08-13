@@ -72,7 +72,5 @@ export async function fireWebhooks(
     data,
   };
 
-  await Promise.allSettled(
-    webhooks.map((wh) => deliverWebhook(wh.url, wh.secret, payload))
-  );
+  await Promise.allSettled(webhooks.map((wh) => deliverWebhook(wh.url, wh.secret, payload)));
 }

@@ -57,9 +57,7 @@ export function buildProblemSolvedBlock(
       },
       {
         type: "context",
-        elements: [
-          { type: "mrkdwn", text: `Problem: <${problemUrl}|${problemTitle}>` },
-        ],
+        elements: [{ type: "mrkdwn", text: `Problem: <${problemUrl}|${problemTitle}>` }],
       },
       {
         type: "actions",

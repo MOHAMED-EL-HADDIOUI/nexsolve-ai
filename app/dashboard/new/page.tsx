@@ -9,8 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import {
-  Loader2, Lightbulb, Brain, Target, Users as UsersIcon,
-  Trophy, ArrowLeft, Sparkles,
+  Loader2,
+  Lightbulb,
+  Brain,
+  Target,
+  Users as UsersIcon,
+  Trophy,
+  ArrowLeft,
+  Sparkles,
 } from "lucide-react";
 
 export default function NewProblemPage() {
@@ -33,7 +39,11 @@ export default function NewProblemPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        toast({ title: "Error", description: data.error || "Failed to create problem", variant: "destructive" });
+        toast({
+          title: "Error",
+          description: data.error || "Failed to create problem",
+          variant: "destructive",
+        });
         return;
       }
 
@@ -44,7 +54,11 @@ export default function NewProblemPage() {
 
       router.push(`/dashboard/problems/${data.id}`);
     } catch {
-      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +104,9 @@ export default function NewProblemPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="title" className="text-xs font-semibold">Problem Title</Label>
+              <Label htmlFor="title" className="text-xs font-semibold">
+                Problem Title
+              </Label>
               <Input
                 id="title"
                 placeholder="e.g., Launch new product in Q2"
@@ -103,7 +119,9 @@ export default function NewProblemPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description" className="text-xs font-semibold">Problem Description</Label>
+              <Label htmlFor="description" className="text-xs font-semibold">
+                Problem Description
+              </Label>
               <Textarea
                 id="description"
                 placeholder="Describe your problem in detail. Include context, constraints, goals, and any relevant information..."
@@ -137,7 +155,13 @@ export default function NewProblemPage() {
                   </>
                 )}
               </Button>
-              <Button type="button" variant="outline" onClick={() => router.back()} disabled={isLoading} className="border-border/60 hover:border-primary/30">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.back()}
+                disabled={isLoading}
+                className="border-border/60 hover:border-primary/30"
+              >
                 Cancel
               </Button>
             </div>

@@ -152,9 +152,7 @@ export function CustomPromptsPanel({ teamId, initialPrompts, canWrite }: CustomP
       )}
 
       {prompts.length === 0 && (
-        <p className="text-sm text-muted-foreground text-center py-8">
-          No custom prompts yet.
-        </p>
+        <p className="text-sm text-muted-foreground text-center py-8">No custom prompts yet.</p>
       )}
 
       <div className="space-y-2">

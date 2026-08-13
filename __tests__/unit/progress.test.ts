@@ -45,9 +45,7 @@ describe("calculateProgress", () => {
       title: "Root",
       description: "",
       status: "COMPLETED",
-      children: [
-        { id: "a", title: "A", description: "", status: "COMPLETED" },
-      ],
+      children: [{ id: "a", title: "A", description: "", status: "COMPLETED" }],
     };
     const result = calculateProgress(tree);
     expect(result.percentage).toBe(100);

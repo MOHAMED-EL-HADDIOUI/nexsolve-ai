@@ -25,7 +25,9 @@ export default async function WebhooksPage() {
         </div>
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Webhooks</h1>
-          <p className="text-sm text-muted-foreground/70">Receive real-time HTTP notifications for NexSolve AI events.</p>
+          <p className="text-sm text-muted-foreground/70">
+            Receive real-time HTTP notifications for NexSolve AI events.
+          </p>
         </div>
       </div>
       <WebhooksPanel initialWebhooks={serialized} />

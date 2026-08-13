@@ -152,10 +152,26 @@ async function main() {
 
   // Tags
   const tags = await Promise.all([
-    prisma.tag.upsert({ where: { name: "backend" }, update: {}, create: { name: "backend", color: "#6366f1" } }),
-    prisma.tag.upsert({ where: { name: "database" }, update: {}, create: { name: "database", color: "#8b5cf6" } }),
-    prisma.tag.upsert({ where: { name: "performance" }, update: {}, create: { name: "performance", color: "#f59e0b" } }),
-    prisma.tag.upsert({ where: { name: "devops" }, update: {}, create: { name: "devops", color: "#10b981" } }),
+    prisma.tag.upsert({
+      where: { name: "backend" },
+      update: {},
+      create: { name: "backend", color: "#6366f1" },
+    }),
+    prisma.tag.upsert({
+      where: { name: "database" },
+      update: {},
+      create: { name: "database", color: "#8b5cf6" },
+    }),
+    prisma.tag.upsert({
+      where: { name: "performance" },
+      update: {},
+      create: { name: "performance", color: "#f59e0b" },
+    }),
+    prisma.tag.upsert({
+      where: { name: "devops" },
+      update: {},
+      create: { name: "devops", color: "#10b981" },
+    }),
   ]);
 
   // Problem tags
@@ -180,7 +196,11 @@ async function main() {
         description: "Root node",
         children: [
           { id: "t1", title: "Market Research", description: "Validate demand and competition" },
-          { id: "t2", title: "MVP Development", description: "Build and test the core feature set" },
+          {
+            id: "t2",
+            title: "MVP Development",
+            description: "Build and test the core feature set",
+          },
           { id: "t3", title: "Marketing Strategy", description: "Define channels and messaging" },
           { id: "t4", title: "Launch & Measure", description: "Go live and track KPIs" },
         ],
@@ -196,8 +216,16 @@ async function main() {
         title: "Tech Debt Reduction",
         description: "Root node",
         children: [
-          { id: "t1", title: "Audit & Prioritize", description: "Catalog all debt items by severity" },
-          { id: "t2", title: "Architecture Improvements", description: "Address structural issues" },
+          {
+            id: "t1",
+            title: "Audit & Prioritize",
+            description: "Catalog all debt items by severity",
+          },
+          {
+            id: "t2",
+            title: "Architecture Improvements",
+            description: "Address structural issues",
+          },
           { id: "t3", title: "Test Coverage", description: "Increase automated test coverage" },
           { id: "t4", title: "Documentation", description: "Document systems and APIs" },
         ],
@@ -226,7 +254,9 @@ async function main() {
     await prisma.template.upsert({
       where: { id: `template-${t.title.toLowerCase().replace(/\s+/g, "-")}` },
       update: {},
-      create: { ...t, id: `template-${t.title.toLowerCase().replace(/\s+/g, "-")}` } as Parameters<typeof prisma.template.create>[0]["data"],
+      create: { ...t, id: `template-${t.title.toLowerCase().replace(/\s+/g, "-")}` } as Parameters<
+        typeof prisma.template.create
+      >[0]["data"],
     });
   }
 
@@ -237,7 +267,11 @@ async function main() {
       nodeId: "node-1",
       userId: alice.id,
       type: "status_changed",
-      metadata: { previousStatus: "TODO", newStatus: "COMPLETED", nodeTitle: "Database optimization" },
+      metadata: {
+        previousStatus: "TODO",
+        newStatus: "COMPLETED",
+        nodeTitle: "Database optimization",
+      },
     },
   });
 

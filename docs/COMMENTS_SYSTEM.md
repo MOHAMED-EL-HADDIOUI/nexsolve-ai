@@ -18,6 +18,7 @@ A full-featured commenting system with @mentions, threaded replies, and real-tim
 ## Database Schema
 
 ### Comment Model
+
 - `id` - Unique identifier
 - `problemId` - Associated problem
 - `nodeId` - Optional: specific problem node
@@ -29,12 +30,14 @@ A full-featured commenting system with @mentions, threaded replies, and real-tim
 - `deletedAt` - Soft delete timestamp
 
 ### Mention Model
+
 - `id` - Unique identifier
 - `commentId` - Associated comment
 - `mentionedUserId` - User who was mentioned
 - `notified` - Whether notification was sent
 
 ### Notification Model
+
 - `id` - Unique identifier
 - `userId` - Recipient
 - `type` - Notification type (mention, comment_reply, etc.)
@@ -46,9 +49,11 @@ A full-featured commenting system with @mentions, threaded replies, and real-tim
 ## API Endpoints
 
 ### POST /api/comments
+
 Create a new comment.
 
 **Request Body:**
+
 ```json
 {
   "problemId": "string",
@@ -59,6 +64,7 @@ Create a new comment.
 ```
 
 **Response:** `201 Created`
+
 ```json
 {
   "id": "string",
@@ -76,15 +82,18 @@ Create a new comment.
 ```
 
 ### GET /api/comments
+
 List comments for a problem or node.
 
 **Query Parameters:**
+
 - `problemId` - Filter by problem (required if nodeId not provided)
 - `nodeId` - Filter by node (optional)
 - `page` - Page number (default: 1)
 - `pageSize` - Items per page (default: 50)
 
 **Response:** `200 OK`
+
 ```json
 {
   "comments": [
@@ -106,9 +115,11 @@ List comments for a problem or node.
 ```
 
 ### PATCH /api/comments/[id]
+
 Edit your own comment.
 
 **Request Body:**
+
 ```json
 {
   "content": "string (1-2000 chars)"
@@ -118,9 +129,11 @@ Edit your own comment.
 **Response:** `200 OK` (updated comment)
 
 ### DELETE /api/comments/[id]
+
 Soft delete your own comment.
 
 **Response:** `200 OK`
+
 ```json
 {
   "success": true,
@@ -129,9 +142,11 @@ Soft delete your own comment.
 ```
 
 ### POST /api/comments/[id]/reply
+
 Reply to a comment.
 
 **Request Body:**
+
 ```json
 {
   "content": "string (1-2000 chars)"
@@ -143,31 +158,37 @@ Reply to a comment.
 ## UI Components
 
 ### CommentThread
+
 Main component that displays all comments for a problem/node.
 
 **Usage:**
+
 ```tsx
 import { CommentThread } from "@/components/comments";
 
-<CommentThread 
-  problemId="problem-123" 
+<CommentThread
+  problemId="problem-123"
   nodeId="node-456" // optional
-/>
+/>;
 ```
 
 ### CommentInput
+
 Input field with @mention autocomplete.
 
 **Features:**
+
 - Character counter (0/2000)
 - @mention autocomplete dropdown
 - Keyboard shortcuts (Ctrl+Enter to submit)
 - Cancel button for edit/reply mode
 
 ### CommentItem
+
 Individual comment display with actions.
 
 **Features:**
+
 - User avatar and name
 - Timestamp with "edited" indicator
 - Reply, Edit, Delete actions
@@ -175,9 +196,11 @@ Individual comment display with actions.
 - Highlighted @mentions
 
 ### MentionAutocomplete
+
 Dropdown for @mention suggestions.
 
 **Features:**
+
 - Keyboard navigation (↑↓ arrows)
 - Enter to select
 - Escape to close
@@ -199,11 +222,12 @@ Dropdown for @mention suggestions.
 The `parseMentions()` utility extracts usernames:
 
 ```typescript
-parseMentions("Hey @john and @jane, check this out")
+parseMentions("Hey @john and @jane, check this out");
 // Returns: ["john", "jane"]
 ```
 
 **Regex:** `/@(\w+)/g`
+
 - Matches: `@username`, `@user_name`, `@user123`
 - Ignores: Email addresses like `john@example.com`
 
@@ -229,12 +253,15 @@ When a user is mentioned or receives a reply:
 ## Testing
 
 ### Unit Tests
+
 - `__tests__/unit/parse-mentions.test.ts` - Mention parsing logic
 
 ### Integration Tests
+
 - `__tests__/integration/comments-api.test.ts` - API endpoint tests
 
 **Run tests:**
+
 ```bash
 npm run test
 ```
@@ -253,16 +280,19 @@ npm run test
 ## Troubleshooting
 
 ### Comments not loading
+
 - Check browser console for API errors
 - Verify user has access to the problem
 - Check database connection
 
 ### Mentions not working
+
 - Ensure mentioned user exists in the system
 - Verify username matches exactly (case-sensitive)
 - Check notification records in database
 
 ### Performance issues
+
 - Enable pagination for large comment threads
 - Add database indexes on frequently queried fields
 - Consider caching for read-heavy workloads

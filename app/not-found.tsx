@@ -33,12 +33,10 @@ export default function NotFound() {
         {/* Text */}
         <div className="space-y-3">
           <h1 className="text-7xl md:text-8xl font-bold text-gradient">404</h1>
-          <h2 className="text-2xl md:text-3xl font-semibold">
-            Page Not Found
-          </h2>
+          <h2 className="text-2xl md:text-3xl font-semibold">Page Not Found</h2>
           <p className="text-muted-foreground max-w-sm mx-auto leading-relaxed">
-            The page you&apos;re looking for doesn&apos;t exist or has been
-            moved. Let&apos;s get you back on track.
+            The page you&apos;re looking for doesn&apos;t exist or has been moved. Let&apos;s get
+            you back on track.
           </p>
         </div>
 

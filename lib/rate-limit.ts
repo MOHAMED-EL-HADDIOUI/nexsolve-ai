@@ -44,8 +44,8 @@ async function getBackend(): Promise<RateLimitBackend> {
     } else {
       console.warn(
         "[rate-limit] Running in production with in-memory rate limiter. " +
-        "This is NOT safe across multiple server instances. " +
-        "Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN env vars to use Upstash Redis."
+          "This is NOT safe across multiple server instances. " +
+          "Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN env vars to use Upstash Redis."
       );
     }
   }
@@ -55,7 +55,6 @@ async function getBackend(): Promise<RateLimitBackend> {
 }
 
 async function createUpstashBackend(_url: string, _token: string): Promise<RateLimitBackend> {
-  // @ts-expect-error optional dependency (install @upstash/ratelimit to enable)
   const { Ratelimit } = await import("@upstash/ratelimit");
   interface RatelimitInstance {
     limit: (key: string) => Promise<{ success: boolean; remaining: number; reset: number }>;
@@ -68,7 +67,10 @@ async function createUpstashBackend(_url: string, _token: string): Promise<RateL
       const windowKey = `${config.requests}/${config.windowMs}`;
       let rl = ratelimits.get(windowKey);
       if (!rl) {
-        rl = Ratelimit.slidingWindow(config.requests, `${config.windowMs}ms`) as unknown as RatelimitInstance;
+        rl = Ratelimit.slidingWindow(
+          config.requests,
+          `${config.windowMs}ms`
+        ) as unknown as RatelimitInstance;
         ratelimits.set(windowKey, rl);
       }
 

@@ -89,7 +89,9 @@ export function buildChatSystemPrompt(
     parts.push(`\nCurrent solution for the selected node:\n${existingSolution}\n`);
   }
 
-  parts.push("\nProvide concise, actionable guidance. When asked to improve or generate a solution, format it with clear steps.");
+  parts.push(
+    "\nProvide concise, actionable guidance. When asked to improve or generate a solution, format it with clear steps."
+  );
 
   return parts.join("");
 }

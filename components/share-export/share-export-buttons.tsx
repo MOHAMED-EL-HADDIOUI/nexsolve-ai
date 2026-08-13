@@ -20,14 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Share2,
-  Copy,
-  Download,
-  Loader2,
-  Check,
-  ExternalLink,
-} from "lucide-react";
+import { Share2, Copy, Download, Loader2, Check, ExternalLink } from "lucide-react";
 
 interface ShareExportButtonsProps {
   problemId: string;
@@ -50,9 +43,7 @@ export function ShareExportButtons({
   const [copied, setCopied] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  const shareUrl = shareToken
-    ? `${window.location.origin}/share/${shareToken}`
-    : "";
+  const shareUrl = shareToken ? `${window.location.origin}/share/${shareToken}` : "";
 
   const handleGenerateLink = async () => {
     setIsGenerating(true);
@@ -141,9 +132,7 @@ export function ShareExportButtons({
   const handleExport = async (format: "markdown" | "json" | "pdf") => {
     setIsExporting(true);
     try {
-      const response = await fetch(
-        `/api/problems/${problemId}/export?format=${format}`
-      );
+      const response = await fetch(`/api/problems/${problemId}/export?format=${format}`);
 
       if (!response.ok) {
         const error = await response.json();
@@ -221,22 +210,10 @@ export function ShareExportButtons({
                 <Label>Share link</Label>
                 <div className="flex gap-2">
                   <Input value={shareUrl} readOnly className="flex-1" />
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleCopyLink}
-                  >
-                    {copied ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
+                  <Button variant="outline" size="icon" onClick={handleCopyLink}>
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    asChild
-                  >
+                  <Button variant="outline" size="icon" asChild>
                     <a href={shareUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4" />
                     </a>
@@ -282,9 +259,7 @@ export function ShareExportButtons({
           <DropdownMenuItem onClick={() => handleExport("markdown")}>
             Export as Markdown
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => handleExport("json")}>
-            Export as JSON
-          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => handleExport("json")}>Export as JSON</DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => handleExport("pdf")}
             disabled

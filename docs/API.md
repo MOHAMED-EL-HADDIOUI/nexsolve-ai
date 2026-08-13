@@ -46,6 +46,7 @@ POST /api/auth/register
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -55,6 +56,7 @@ POST /api/auth/register
 ```
 
 **Response:** `201 Created`
+
 ```json
 {
   "user": {
@@ -76,11 +78,13 @@ GET /api/problems?status={status}&cursor={cursor}&limit={limit}
 ```
 
 **Query Parameters:**
+
 - `status` (optional): `DRAFT`, `IN_PROGRESS`, `SOLVED`, `ARCHIVED`
 - `cursor` (optional): Pagination cursor (ISO date string)
 - `limit` (optional): Results per page (default: 20, max: 100)
 
 **Response:** `200 OK`
+
 ```json
 {
   "problems": [
@@ -105,6 +109,7 @@ POST /api/problems
 ```
 
 **Request Body:**
+
 ```json
 {
   "title": "Improve user onboarding",
@@ -113,6 +118,7 @@ POST /api/problems
 ```
 
 **Response:** `200 OK`
+
 ```json
 {
   "id": "cuid_123",
@@ -131,6 +137,7 @@ POST /api/problems
 ```
 
 **Notes:**
+
 - AI automatically decomposes problem into tree structure
 - Consumes 1 credit (Free tier) or counts toward budget (Pro tier)
 
@@ -141,6 +148,7 @@ GET /api/problems/{id}
 ```
 
 **Response:** `200 OK`
+
 ```json
 {
   "id": "cuid_123",
@@ -162,6 +170,7 @@ PATCH /api/problems/{id}
 ```
 
 **Request Body:**
+
 ```json
 {
   "status": "SOLVED",
@@ -190,6 +199,7 @@ POST /api/problems/{id}/solutions
 ```
 
 **Request Body:**
+
 ```json
 {
   "nodeId": "node_123",
@@ -210,6 +220,7 @@ data: {"solution":{"id":"sol_123","problemId":"prob_123","nodeId":"node_123","co
 ```
 
 **Notes:**
+
 - Returns cached response if available (no charge)
 - Streams response in real-time for new solutions
 - Consumes 1 credit per new solution
@@ -221,6 +232,7 @@ GET /api/problems/{id}/solutions?nodeId={nodeId}
 ```
 
 **Response:** `200 OK`
+
 ```json
 [
   {
@@ -253,6 +265,7 @@ POST /api/comments
 ```
 
 **Request Body:**
+
 ```json
 {
   "problemId": "prob_123",
@@ -270,6 +283,7 @@ POST /api/comments/{id}/reply
 ```
 
 **Request Body:**
+
 ```json
 {
   "content": "I agree with this approach."
@@ -287,11 +301,13 @@ POST /api/attachments/upload
 ```
 
 **Request:** `multipart/form-data`
+
 - `file`: File to upload
 - `problemId`: Problem ID
 - `nodeId` (optional): Node ID
 
 **Response:** `200 OK`
+
 ```json
 {
   "id": "attach_123",
@@ -314,6 +330,7 @@ POST /api/teams
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "Engineering Team"
@@ -327,6 +344,7 @@ POST /api/teams/{id}/invite
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "member@example.com",
@@ -347,6 +365,7 @@ GET /api/user/stats
 ```
 
 **Response:** `200 OK`
+
 ```json
 {
   "totalProblems": 15,
@@ -376,6 +395,7 @@ POST /api/stripe/checkout
 ```
 
 **Request Body:**
+
 ```json
 {
   "priceId": "price_pro_monthly",
@@ -385,6 +405,7 @@ POST /api/stripe/checkout
 ```
 
 **Response:** `200 OK`
+
 ```json
 {
   "url": "https://checkout.stripe.com/..."
@@ -398,6 +419,7 @@ POST /api/stripe/portal
 ```
 
 **Response:** `200 OK`
+
 ```json
 {
   "url": "https://billing.stripe.com/..."
@@ -415,6 +437,7 @@ POST /api/keys
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "Production API Key",
@@ -424,6 +447,7 @@ POST /api/keys
 ```
 
 **Response:** `201 Created`
+
 ```json
 {
   "id": "key_123",
@@ -492,17 +516,14 @@ Configure webhooks at `/dashboard/settings/webhooks`
 Verify webhook signatures using HMAC-SHA256:
 
 ```typescript
-const crypto = require('crypto');
+const crypto = require("crypto");
 
-const signature = req.headers['x-nexsolve-signature'];
+const signature = req.headers["x-nexsolve-signature"];
 const payload = JSON.stringify(req.body);
-const expectedSignature = crypto
-  .createHmac('sha256', webhookSecret)
-  .update(payload)
-  .digest('hex');
+const expectedSignature = crypto.createHmac("sha256", webhookSecret).update(payload).digest("hex");
 
 if (signature !== expectedSignature) {
-  throw new Error('Invalid signature');
+  throw new Error("Invalid signature");
 }
 ```
 
@@ -513,15 +534,15 @@ if (signature !== expectedSignature) {
 ### JavaScript/TypeScript
 
 ```typescript
-const response = await fetch('https://api.yourdomain.com/api/problems', {
-  method: 'POST',
+const response = await fetch("https://api.yourdomain.com/api/problems", {
+  method: "POST",
   headers: {
-    'Authorization': 'Bearer nxs_your_api_key',
-    'Content-Type': 'application/json',
+    Authorization: "Bearer nxs_your_api_key",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    title: 'New Problem',
-    description: 'Problem description...',
+    title: "New Problem",
+    description: "Problem description...",
   }),
 });
 
@@ -552,17 +573,18 @@ problem = response.json()
 
 ## Rate Limits & Quotas
 
-| Tier | Problems/Month | AI Calls | API Access |
-|------|---------------|----------|------------|
-| Free | 3 | 10 credits | ❌ |
-| Pro | Unlimited | $100 budget | ❌ |
-| Enterprise | Unlimited | Unlimited | ✅ |
+| Tier       | Problems/Month | AI Calls    | API Access |
+| ---------- | -------------- | ----------- | ---------- |
+| Free       | 3              | 10 credits  | ❌         |
+| Pro        | Unlimited      | $100 budget | ❌         |
+| Enterprise | Unlimited      | Unlimited   | ✅         |
 
 ---
 
 ## Support
 
 For API issues:
+
 - Check [Troubleshooting Guide](./TROUBLESHOOTING.md)
 - Open issue on GitHub
 - Contact support: support@nexsolve.ai

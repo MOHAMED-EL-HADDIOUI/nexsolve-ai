@@ -133,7 +133,9 @@ describe("POST /api/comments", () => {
       },
     };
 
-    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockProblem
+    );
     (prisma.comment.create as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComment);
     (prisma.user.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 
@@ -174,10 +176,16 @@ describe("POST /api/comments", () => {
       name: "john",
     };
 
-    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockProblem
+    );
     (prisma.comment.create as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComment);
-    (prisma.user.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue([mockMentionedUser]);
-    (prisma.user.findUnique as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({ name: "Test User" });
+    (prisma.user.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue([
+      mockMentionedUser,
+    ]);
+    (prisma.user.findUnique as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
+      name: "Test User",
+    });
 
     const req = new NextRequest("http://localhost:3000/api/comments", {
       method: "POST",
@@ -212,9 +220,7 @@ describe("GET /api/comments", () => {
   it("should return 401 if user is not authenticated", async () => {
     (getServerSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
-    const req = new NextRequest(
-      "http://localhost:3000/api/comments?problemId=problem-123"
-    );
+    const req = new NextRequest("http://localhost:3000/api/comments?problemId=problem-123");
 
     const response = await GET(req);
     const data = await response.json();
@@ -253,13 +259,15 @@ describe("GET /api/comments", () => {
       },
     ];
 
-    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockProblem);
-    (prisma.comment.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockComments);
+    (prisma.problem.findFirst as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockProblem
+    );
+    (prisma.comment.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockComments
+    );
     (prisma.comment.count as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(1);
 
-    const req = new NextRequest(
-      "http://localhost:3000/api/comments?problemId=problem-123"
-    );
+    const req = new NextRequest("http://localhost:3000/api/comments?problemId=problem-123");
 
     const response = await GET(req);
     const data = await response.json();

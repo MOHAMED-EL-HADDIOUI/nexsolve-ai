@@ -36,7 +36,9 @@ export async function POST(req: NextRequest) {
           create: { userId: session.user.id, role: "OWNER" },
         },
       },
-      include: { members: { include: { user: { select: { id: true, name: true, image: true } } } } },
+      include: {
+        members: { include: { user: { select: { id: true, name: true, image: true } } } },
+      },
     });
 
     return NextResponse.json(team, { status: 201 });

@@ -12,21 +12,42 @@ const { state, prismaMock, permsMock } = vi.hoisted(() => {
 
   const tx = {
     creditBalance: {
-      upsert: vi.fn(async ({ where, update, create }: { where: { userId: string }; update: { credits?: { increment?: number } }; create?: { credits?: number } }) => {
-        if (update?.credits?.increment) s.balance += update.credits.increment;
-        else if (s.balance === 0 && create) s.balance = create.credits ?? 0;
-        return { userId: where.userId, credits: s.balance };
-      }),
-      updateMany: vi.fn(async ({ where, data }: { where: { credits?: { gte?: number } }; data: { credits?: { decrement?: number } } }) => {
-        const need = data.credits?.decrement ?? 0;
-        const guard = where.credits?.gte ?? 0;
-        if (s.balance >= guard) {
-          s.balance -= need;
-          return { count: 1 };
+      upsert: vi.fn(
+        async ({
+          where,
+          update,
+          create,
+        }: {
+          where: { userId: string };
+          update: { credits?: { increment?: number } };
+          create?: { credits?: number };
+        }) => {
+          if (update?.credits?.increment) s.balance += update.credits.increment;
+          else if (s.balance === 0 && create) s.balance = create.credits ?? 0;
+          return { userId: where.userId, credits: s.balance };
         }
-        return { count: 0 };
-      }),
-      findUnique: vi.fn(async ({ where }: { where: { userId: string } }) => ({ userId: where.userId, credits: s.balance })),
+      ),
+      updateMany: vi.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { credits?: { gte?: number } };
+          data: { credits?: { decrement?: number } };
+        }) => {
+          const need = data.credits?.decrement ?? 0;
+          const guard = where.credits?.gte ?? 0;
+          if (s.balance >= guard) {
+            s.balance -= need;
+            return { count: 1 };
+          }
+          return { count: 0 };
+        }
+      ),
+      findUnique: vi.fn(async ({ where }: { where: { userId: string } }) => ({
+        userId: where.userId,
+        credits: s.balance,
+      })),
     },
     creditTransaction: {
       create: vi.fn(async ({ data }: { data: { amount: number; type: string } }) => {

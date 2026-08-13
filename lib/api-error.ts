@@ -16,12 +16,20 @@ export interface ApiErrorResponse {
   details?: Record<string, unknown>;
 }
 
-export function apiError(status: number, message?: string, _context?: Record<string, unknown>): NextResponse<ApiErrorResponse> {
+export function apiError(
+  status: number,
+  message?: string,
+  _context?: Record<string, unknown>
+): NextResponse<ApiErrorResponse> {
   const safeMessage = message ?? PUBLIC_ERRORS[status] ?? "An unexpected error occurred";
   return NextResponse.json({ error: safeMessage }, { status });
 }
 
-export function handleApiError(error: unknown, route: string, context?: Record<string, unknown>): NextResponse<ApiErrorResponse> {
+export function handleApiError(
+  error: unknown,
+  route: string,
+  context?: Record<string, unknown>
+): NextResponse<ApiErrorResponse> {
   if (error instanceof Error) {
     logger.error(`API error in ${route}`, {
       error: error.message,
@@ -36,7 +44,10 @@ export function handleApiError(error: unknown, route: string, context?: Record<s
     if (error.message.includes("No valid JSON found")) {
       return apiError(500, "AI response could not be parsed");
     }
-    if (error.message.includes("Failed to get response from AI") || error.message.includes("AI provider")) {
+    if (
+      error.message.includes("Failed to get response from AI") ||
+      error.message.includes("AI provider")
+    ) {
       return apiError(502, "AI service temporarily unavailable");
     }
     if (error.message.includes("URL must") || error.message.includes("not allowed")) {

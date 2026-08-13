@@ -90,8 +90,12 @@ export default async function PricingPage() {
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-radial from-primary/10 via-primary/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
       <div className="absolute bottom-[200px] left-[-10%] w-[400px] h-[400px] bg-gradient-radial from-emerald-500/5 to-transparent rounded-full blur-3xl -z-10 pointer-events-none" />
-      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02] -z-20 pointer-events-none"
-        style={{ backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`, backgroundSize: "32px 32px" }}
+      <div
+        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02] -z-20 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
+          backgroundSize: "32px 32px",
+        }}
       />
 
       <PublicNav />
@@ -107,7 +111,8 @@ export default async function PricingPage() {
               Simple, Transparent Pricing
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground/80 max-w-2xl mx-auto leading-relaxed">
-              Find the perfect plan to boost your problem-solving velocity. Upgrade or downgrade seamlessly as your demands change.
+              Find the perfect plan to boost your problem-solving velocity. Upgrade or downgrade
+              seamlessly as your demands change.
             </p>
           </div>
 
@@ -117,7 +122,10 @@ export default async function PricingPage() {
             <p>All premium tiers come with a 14-day money-back guarantee.</p>
             <p>
               Looking for custom volume pricing?{" "}
-              <a href="mailto:sales@nexsolve.ai" className="text-primary hover:underline font-semibold cursor-pointer inline-flex items-center gap-0.5">
+              <a
+                href="mailto:sales@nexsolve.ai"
+                className="text-primary hover:underline font-semibold cursor-pointer inline-flex items-center gap-0.5"
+              >
                 Contact our sales team <ArrowUpRight className="h-3 w-3" />
               </a>
             </p>
@@ -129,22 +137,21 @@ export default async function PricingPage() {
       <section className="py-20 md:py-24 bg-muted/30 dark:bg-muted/5 border-t border-border/40">
         <div className="container mx-auto max-w-4xl px-4">
           <div className="text-center mb-12">
-            <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3">
-              FAQ
-            </p>
+            <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3">FAQ</p>
             <h2 className="text-3xl md:text-4xl font-bold">Common Questions</h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-5 stagger-children">
             {FAQ.map(({ q, a }) => (
-              <div key={q} className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-xl p-5 hover:border-primary/20 hover:shadow-sm transition-all duration-200">
+              <div
+                key={q}
+                className="bg-card/50 backdrop-blur-sm border border-border/40 rounded-xl p-5 hover:border-primary/20 hover:shadow-sm transition-all duration-200"
+              >
                 <h3 className="font-bold text-sm flex items-start gap-2.5 mb-2">
                   <HelpCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <span>{q}</span>
                 </h3>
-                <p className="text-sm text-muted-foreground/70 leading-relaxed pl-7">
-                  {a}
-                </p>
+                <p className="text-sm text-muted-foreground/70 leading-relaxed pl-7">{a}</p>
               </div>
             ))}
           </div>
